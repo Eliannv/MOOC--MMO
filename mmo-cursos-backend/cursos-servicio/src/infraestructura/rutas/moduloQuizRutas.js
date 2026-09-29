@@ -18,6 +18,7 @@ router.post('/:idQuiz/validar', jwtMiddleware(), quizControlador.validarRespuest
 
 // Gestión de preguntas (instructor/admin)
 router.post('/:idQuiz/preguntas', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), quizControlador.agregarPregunta)
+router.post('/:idQuiz/preguntas/bulk', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), quizControlador.agregarPreguntasBulk)
 router.delete('/:idQuiz/preguntas/:idPregunta', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), quizControlador.eliminarPregunta)
 
 export default router

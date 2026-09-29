@@ -6,6 +6,7 @@ import logoMMO from '../../../src/assets/logos/LogosMMO.png'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { Eye, EyeOff, AlertCircle, BookOpen } from 'lucide-react'
 import { useLogin, useRegistro } from '../../application/hooks/useAuth'
+import { Button } from '../componentes/ui/Button'
 
 
 interface ApiError {
@@ -202,17 +203,16 @@ export default function PaginaLogin() {
                 showToggle
                 onToggle={() => setShowPasswords(p => ({ ...p, login: !p.login }))}
               />
-              <button
+              <Button
                 type="submit"
                 disabled={loginLoading}
-                className="w-full bg-primary text-white font-semibold rounded-lg py-2.5 text-sm
-                  transition-all hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed
-                  flex items-center justify-center gap-2 mt-1"
+                variant="primary"
+                className="w-full mt-1"
               >
                 {loginLoading ? (
                   <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />Ingresando...</>
                 ) : 'Iniciar sesión'}
-              </button>
+              </Button>
             </form>
           ) : (
             <form onSubmit={registroForm.handleSubmit(onRegistro)} className="flex flex-col gap-5">
@@ -248,17 +248,16 @@ export default function PaginaLogin() {
                 showToggle
                 onToggle={() => setShowPasswords(p => ({ ...p, confirmar: !p.confirmar }))}
               />
-              <button
+              <Button
                 type="submit"
                 disabled={registroLoading}
-                className="w-full bg-primary text-white font-semibold rounded-lg py-2.5 text-sm
-                  transition-all hover:bg-primary/90 disabled:opacity-60 disabled:cursor-not-allowed
-                  flex items-center justify-center gap-2 mt-1"
+                variant="primary"
+                className="w-full mt-1"
               >
                 {registroLoading ? (
                   <><span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />Registrando...</>
                 ) : 'Crear cuenta'}
-              </button>
+              </Button>
             </form>
           )}
 

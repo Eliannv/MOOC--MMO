@@ -7,7 +7,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { GripVertical } from 'lucide-react'
 import VideoUploader from '../../componentes/VideoUploader'
 import DocumentoUploader from '../../componentes/DocumentoUploader'
-import { Card, CardContent } from '../../componentes/ui/Card'
+import { Card, CardContent, CardHeader, CardFooter } from '../../componentes/ui/Card'
 import { Input } from '../../componentes/ui/Input'
 import { Button } from '../../componentes/ui/Button'
 import type { ItemContenido, TipoItem } from '../../../domain/entidades'
@@ -91,8 +91,8 @@ export default function PaginaInstructorEditarCurso() {
       <div className="space-y-4">
         {secciones?.map((seccion) => (
           <Card key={seccion.id} className="overflow-hidden">
-            <div
-              className="bg-soft-lilac/30 px-4 py-3 flex items-center justify-between cursor-pointer"
+            <CardHeader
+              className="bg-soft-lilac/30 flex items-center justify-between cursor-pointer"
               onClick={() => setSeccionAbierta(seccionAbierta === seccion.id ? null : seccion.id)}
             >
               <h3 className="font-semibold text-brand-dark text-sm">{seccion.titulo}</h3>
@@ -105,26 +105,28 @@ export default function PaginaInstructorEditarCurso() {
                   Eliminar
                 </button>
               </div>
-            </div>
+            </CardHeader>
 
             {seccionAbierta === seccion.id && (
-              <CardContent className="space-y-2">
-                <div className="space-y-2">
-                  <DndContext collisionDetection={closestCenter} onDragEnd={() => {}}>
-                    <SortableContext items={seccion.items?.map((i) => i.id) ?? []} strategy={verticalListSortingStrategy}>
-                      {seccion.items?.map((item) => (
-                        <div key={item.id} className="group">
-                          <ItemSortable
-                            item={item}
-                            onEliminar={() => eliminarItem({ id: item.id, idSeccion: seccion.id })}
-                          />
-                        </div>
-                      ))}
-                    </SortableContext>
-                  </DndContext>
-                </div>
+              <>
+                <CardContent className="space-y-2">
+                  <div className="space-y-2">
+                    <DndContext collisionDetection={closestCenter} onDragEnd={() => {}}>
+                      <SortableContext items={seccion.items?.map((i) => i.id) ?? []} strategy={verticalListSortingStrategy}>
+                        {seccion.items?.map((item) => (
+                          <div key={item.id} className="group">
+                            <ItemSortable
+                              item={item}
+                              onEliminar={() => eliminarItem({ id: item.id, idSeccion: seccion.id })}
+                            />
+                          </div>
+                        ))}
+                      </SortableContext>
+                    </DndContext>
+                  </div>
+                </CardContent>
 
-                <div className="flex gap-2 mt-2 pt-2 border-t border-border">
+                <CardFooter className="flex gap-2">
                   <Input
                     value={nuevoItem.titulo}
                     onChange={(e) => setNuevoItem({ ...nuevoItem, titulo: e.target.value })}
@@ -147,8 +149,8 @@ export default function PaginaInstructorEditarCurso() {
                   >
                     + Agregar
                   </Button>
-                </div>
-              </CardContent>
+                </CardFooter>
+              </>
             )}
           </Card>
         ))}

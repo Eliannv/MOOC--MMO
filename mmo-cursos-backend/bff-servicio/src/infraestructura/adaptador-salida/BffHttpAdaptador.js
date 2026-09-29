@@ -67,6 +67,7 @@ export default class BffHttpAdaptador {
     actualizarCurso = async(id, datos, token) => this._put(`${this.cursosUrl}/api/v1/cursos/${id}`, datos, token)
     publicarCurso = async(id, token) => this._put(`${this.cursosUrl}/api/v1/cursos/${id}/publicar`, {}, token)
     despublicarCurso = async(id, token) => this._put(`${this.cursosUrl}/api/v1/cursos/${id}/despublicar`, {}, token)
+    cambiarEstadoCurso = async(id, estado, token) => this._patch(`${this.cursosUrl}/api/v1/cursos/${id}/estado`, { estado }, token)
     listarCursosPorCategoria = async(idCategoria, token) => this._get(`${this.cursosUrl}/api/v1/cursos/categoria/${idCategoria}`, token)
 
     // ── SECCIONES ─────────────────────────────────────────────
@@ -81,6 +82,8 @@ export default class BffHttpAdaptador {
     obtenerQuizConPreguntas = async(idQuiz, token) => this._get(`${this.cursosUrl}/api/v1/quizzes/${idQuiz}/preguntas`, token)
     obtenerPreguntasAleatorias = async(idQuiz, token) => this._get(`${this.cursosUrl}/api/v1/quizzes/${idQuiz}/preguntas/aleatorias`, token)
     agregarPregunta = async(idQuiz, datos, token) => this._post(`${this.cursosUrl}/api/v1/quizzes/${idQuiz}/preguntas`, datos, token)
+    agregarPreguntasBulk = async(idQuiz, datos, token) => this._post(`${this.cursosUrl}/api/v1/quizzes/${idQuiz}/preguntas/bulk`, datos, token)
+    eliminarPregunta = async(idQuiz, idPregunta, token) => this._delete(`${this.cursosUrl}/api/v1/quizzes/${idQuiz}/preguntas/${idPregunta}`, token)
 
     // ── INSCRIPCIONES ─────────────────────────────────────────
     inscribirse = async(datos, token) => this._post(`${this.progresoUrl}/api/v1/inscripciones`, datos, token)

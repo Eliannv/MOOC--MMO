@@ -2,6 +2,7 @@ import QuizSalidaCommandPuerto from '../../aplicacion/puertos/salida/QuizSalidaC
 import ModeloPregunta, { sequelize } from '../modelos/ModeloPregunta.js'
 import ModeloOpcionPregunta from '../modelos/ModeloOpcionPregunta.js'
 import { Transaction } from 'sequelize'
+import { Op } from 'sequelize'
 
 export default class QuizPgsCommandAdaptador extends QuizSalidaCommandPuerto {
 
@@ -28,6 +29,35 @@ export default class QuizPgsCommandAdaptador extends QuizSalidaCommandPuerto {
                 estado: 'ok',
                 pregunta: {...creada.toJSON(), opciones: opcionesCreadas.map(o => o.toJSON()) }
             }
+        } catch (error) {
+            await transaction.rollback()
+            return { estado: 'error', resultado: error.message }
+        }
+    }
+
+    agregarPreguntasBulk = async(idQuiz, preguntasEntidad = []) => {
+        const transaction = await sequelize.transaction({ isolationLevel: Transaction.ISOLATION_LEVELS.READ_COMMITTED })
+        try {
+            const creadas = []
+            for (const item of preguntasEntidad) {
+                const pregunta = await ModeloPregunta.create({
+                    id_quiz: idQuiz,
+                    enunciado: item.entidad.getEnunciado(),
+                    orden: item.entidad.getOrden()
+                }, { transaction })
+
+                const opcionesCreadas = await Promise.all(
+                    item.opciones.map(o => ModeloOpcionPregunta.create({
+                        id_pregunta: pregunta.id,
+                        texto: o.getTexto(),
+                        es_correcta: o.getEsCorrecta()
+                    }, { transaction }))
+                )
+                creadas.push({ ...pregunta.toJSON(), opciones: opcionesCreadas.map(o => o.toJSON()) })
+            }
+            await transaction.commit()
+            console.log(`✓ ${creadas.length} preguntas agregadas en lote al quiz ${idQuiz}`)
+            return { estado: 'ok', preguntas: creadas, total: creadas.length }
         } catch (error) {
             await transaction.rollback()
             return { estado: 'error', resultado: error.message }

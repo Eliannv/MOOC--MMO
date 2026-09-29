@@ -26,6 +26,7 @@ router.put('/cursos/:id', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), bffControlador
 router.delete('/cursos/:id', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), bffControlador.eliminarCurso)
 router.put('/cursos/:id/publicar', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), bffControlador.publicarCurso)
 router.put('/cursos/:id/despublicar', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), bffControlador.despublicarCurso)
+router.patch('/cursos/:id/estado', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), bffControlador.cambiarEstadoCurso)
 
 // ── SECCIONES ─────────────────────────────────────────────────
 router.get('/cursos/:idCurso/secciones', jwtMiddleware(), bffControlador.listarSecciones)
@@ -42,6 +43,7 @@ router.delete('/items/:id', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), bffControlad
     // ── QUIZZES ───────────────────────────────────────────────────
 router.get('/quizzes/:idQuiz/preguntas', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), bffControlador.obtenerQuizConPreguntas)
 router.post('/quizzes/:idQuiz/preguntas', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), bffControlador.agregarPregunta)
+router.post('/quizzes/:idQuiz/preguntas/bulk', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), bffControlador.agregarPreguntasBulk)
 router.delete('/quizzes/:idQuiz/preguntas/:idPregunta', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), bffControlador.eliminarPregunta)
 
 // ── INSCRIPCIONES ─────────────────────────────────────────────

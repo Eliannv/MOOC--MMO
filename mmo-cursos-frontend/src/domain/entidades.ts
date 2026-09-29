@@ -1,7 +1,7 @@
 // Refleja exactamente los esquemas del contrato OpenAPI del backend
 
 export type Rol = 'ADMIN' | 'INSTRUCTOR' | 'ESTUDIANTE'
-export type EstadoCurso = 'BORRADOR' | 'PUBLICADO' | 'INACTIVO'
+export type EstadoCurso = 'BORRADOR' | 'EN_REVISION' | 'PUBLICADO' | 'INACTIVO'
 export type NivelCurso = 'BASICO' | 'INTERMEDIO'
 export type TipoItem = 'VIDEO' | 'DOCUMENTO' | 'ACTIVIDAD_INTERACTIVA' | 'QUIZ'
 export type EstadoVideo = 'PENDIENTE' | 'PROCESANDO' | 'LISTO' | 'FALLIDO'

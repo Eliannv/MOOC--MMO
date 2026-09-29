@@ -155,4 +155,22 @@ export class CursoControlador extends CursoEntradaPuerto {
             return this._error(res, 500, 'ERROR_SERVIDOR', 'Fallo crítico', [error.message], req.path)
         }
     }
+
+    cambiarEstado = async(req, res) => {
+        try {
+            const { id } = req.params
+            if (!id || isNaN(parseInt(id))) return this._error(res, 400, 'ID_INVALIDO', 'El ID debe ser un número', [], req.path)
+            const { estado } = req.body
+            if (!estado) return this._error(res, 400, 'DATOS_INVALIDOS', 'El campo estado es requerido', [], req.path)
+            const resultadosValidos = ['EN_REVISION', 'PUBLICADO']
+            if (!resultadosValidos.includes(estado)) {
+                return this._error(res, 400, 'DATOS_INVALIDOS', `Estado inválido. Valores permitidos: ${resultadosValidos.join(', ')}`, [], req.path)
+            }
+            const resultado = await this.casoUsoCommand.cambiarEstado(parseInt(id), estado)
+            if (resultado.estado === 'error') return this._error(res, 400, 'TRANSICION_INVALIDA', resultado.resultado, [], req.path)
+            return this._ok(res, resultado, `Curso transicionado a ${estado} exitosamente`, 200, req.path)
+        } catch (error) {
+            return this._error(res, 500, 'ERROR_SERVIDOR', 'Fallo crítico', [error.message], req.path)
+        }
+    }
 }

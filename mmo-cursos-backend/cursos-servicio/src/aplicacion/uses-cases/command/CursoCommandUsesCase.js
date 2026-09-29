@@ -1,5 +1,12 @@
 import Curso from '../../../dominio/entidades/Curso.js'
 
+const TRANSICIONES = {
+    BORRADOR: ['EN_REVISION'],
+    EN_REVISION: ['PUBLICADO', 'BORRADOR'],
+    PUBLICADO: ['BORRADOR'],
+    INACTIVO: ['BORRADOR'],
+}
+
 export default class CursoCommandUsesCase {
     constructor(adaptadorBDSalida) {
         this.adaptadorBDSalida = adaptadorBDSalida
@@ -48,5 +55,24 @@ export default class CursoCommandUsesCase {
 
     async despublicar(id) {
         return await this.adaptadorBDSalida.cambiarEstado(id, 'BORRADOR')
+    }
+
+    async cambiarEstado(id, estadoNuevo) {
+        if (!id) {
+            return { estado: 'error', resultado: 'El ID es requerido' }
+        }
+        const cursoResp = await this.adaptadorBDSalida.obtenerEstado(id)
+        if (cursoResp.estado === 'error' || !cursoResp.resultado) {
+            return { estado: 'error', resultado: 'Curso no encontrado' }
+        }
+        const estadoActual = cursoResp.resultado
+        const permitidos = TRANSICIONES[estadoActual] || []
+        if (!permitidos.includes(estadoNuevo)) {
+            return {
+                estado: 'error',
+                resultado: `Transición no válida: de ${estadoActual} a ${estadoNuevo}. Permitidas: ${permitidos.join(', ') || 'ninguna'}`
+            }
+        }
+        return await this.adaptadorBDSalida.cambiarEstado(id, estadoNuevo)
     }
 }

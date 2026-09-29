@@ -121,6 +121,11 @@ export class BffControlador {
         return this._proxy(res, resp, req.path)
     }
 
+    cambiarEstadoCurso = async(req, res) => {
+        const resp = await this.bff.cambiarEstadoCurso(req.params.id, req.body.estado, this._token(req))
+        return this._proxy(res, resp, req.path)
+    }
+
     // ── SECCIONES ─────────────────────────────────────────────
     listarSecciones = async(req, res) => {
         const resp = await this.bff.listarSecciones(req.params.idCurso, this._token(req))
@@ -186,6 +191,11 @@ export class BffControlador {
 
     eliminarPregunta = async(req, res) => {
         const resp = await this.bff.eliminarPregunta(req.params.idQuiz, req.params.idPregunta, this._token(req))
+        return this._proxy(res, resp, req.path)
+    }
+
+    agregarPreguntasBulk = async(req, res) => {
+        const resp = await this.bff.agregarPreguntasBulk(req.params.idQuiz, req.body, this._token(req))
         return this._proxy(res, resp, req.path)
     }
 

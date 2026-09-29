@@ -6,7 +6,7 @@ const ModeloCurso = sequelize.define('curso', {
     titulo: { type: DataTypes.STRING(200), allowNull: false },
     descripcion: { type: DataTypes.TEXT, allowNull: true },
     nivel: { type: DataTypes.ENUM('BASICO', 'INTERMEDIO'), allowNull: false },
-    estado: { type: DataTypes.ENUM('BORRADOR', 'PUBLICADO', 'INACTIVO'), defaultValue: 'BORRADOR', allowNull: false },
+    estado: { type: DataTypes.ENUM('BORRADOR', 'EN_REVISION', 'PUBLICADO', 'INACTIVO'), defaultValue: 'BORRADOR', allowNull: false },
     id_categoria: { type: DataTypes.INTEGER, allowNull: false },
     id_instructor: { type: DataTypes.INTEGER, allowNull: false },
     duracion_total_minutos: { type: DataTypes.INTEGER, defaultValue: 0, allowNull: false },

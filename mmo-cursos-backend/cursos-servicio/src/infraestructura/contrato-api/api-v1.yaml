@@ -15,6 +15,7 @@ tags:
   - name: Ítems de Contenido
   - name: Quizzes
   - name: Videos
+  - name: Documentos
 
 paths:
   /categorias:
@@ -75,7 +76,7 @@ paths:
       security: [{bearerAuth: []}]
       parameters:
         - {name: id_categoria, in: query, schema: {type: integer}}
-        - {name: estado, in: query, schema: {type: string, enum: [BORRADOR, PUBLICADO, INACTIVO]}}
+        - {name: estado, in: query, schema: {type: string, enum: [BORRADOR, EN_REVISION, PUBLICADO, INACTIVO]}}
       responses:
         '200': {description: Lista de cursos}
     post:
@@ -160,6 +161,29 @@ paths:
         - {name: id, in: path, required: true, schema: {type: integer}}
       responses:
         '200': {description: Despublicado}
+
+  /cursos/{id}/estado:
+    patch:
+      tags: [Cursos]
+      summary: Transicionar estado del curso (BORRADOR → EN_REVISION → PUBLICADO)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: id, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [estado]
+              properties:
+                estado:
+                  type: string
+                  enum: [EN_REVISION, PUBLICADO]
+      responses:
+        '200': {description: Estado actualizado}
+        '400': {description: Transición no válida}
+        '404': {description: Curso no encontrado}
 
   /cursos/categoria/{idCategoria}:
     get:
@@ -322,6 +346,30 @@ paths:
         - {name: idQuiz, in: path, required: true, schema: {type: integer}}
       responses:
         '200': {description: Preguntas seleccionadas}
+
+  /quizzes/{idQuiz}/preguntas/bulk:
+    post:
+      tags: [Quizzes]
+      summary: Agregar preguntas en lote (máximo 50 por quiz, instructor)
+      security: [{bearerAuth: []}]
+      parameters:
+        - {name: idQuiz, in: path, required: true, schema: {type: integer}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [preguntas]
+              properties:
+                preguntas:
+                  type: array
+                  minItems: 1
+                  items:
+                    $ref: '#/components/schemas/PreguntaRequest'
+      responses:
+        '201': {description: Preguntas agregadas en lote}
+        '400': {description: Datos inválidos}
 
   /quizzes/{idQuiz}/preguntas/{idPregunta}:
     delete:

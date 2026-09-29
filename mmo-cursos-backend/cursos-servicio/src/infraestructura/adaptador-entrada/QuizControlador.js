@@ -78,6 +78,30 @@ export class QuizControlador extends QuizEntradaPuerto {
         }
     }
 
+    agregarPreguntasBulk = async(req, res) => {
+        try {
+            const { idQuiz } = req.params
+            if (!idQuiz || isNaN(parseInt(idQuiz))) return this._error(res, 400, 'ID_INVALIDO', 'El ID del quiz debe ser un número', [], req.path)
+            const { preguntas } = req.body
+            if (!preguntas || !Array.isArray(preguntas) || preguntas.length === 0) {
+                return this._error(res, 400, 'DATOS_INVALIDOS', 'Se requiere un array de preguntas', [], req.path)
+            }
+            for (const p of preguntas) {
+                if (!p.enunciado || !p.opciones || p.opciones.length < 2) {
+                    return this._error(res, 400, 'DATOS_INVALIDOS', 'Cada pregunta debe tener enunciado y al menos 2 opciones', [p], req.path)
+                }
+                if (!p.opciones.some(o => o.es_correcta === true)) {
+                    return this._error(res, 400, 'DATOS_INVALIDOS', 'Cada pregunta debe tener al menos una opción correcta', [p], req.path)
+                }
+            }
+            const resultado = await this.casoUsoCommand.agregarPreguntasBulk(parseInt(idQuiz), preguntas)
+            if (resultado.estado === 'error') return this._error(res, 400, 'FALLO_CREACION', resultado.resultado, [], req.path)
+            return this._ok(res, resultado, `${resultado.total} preguntas agregadas al quiz`, 201, req.path)
+        } catch (error) {
+            return this._error(res, 500, 'ERROR_SERVIDOR', 'Fallo crítico', [error.message], req.path)
+        }
+    }
+
     // POST /api/v1/quizzes/:idQuiz/validar
     // Endpoint interno para que el BFF calcule es_correcta sin exponer las respuestas al frontend.
     // Recibe [{id_pregunta, id_opcion_seleccionada}] y devuelve [{id_pregunta, es_correcta}].

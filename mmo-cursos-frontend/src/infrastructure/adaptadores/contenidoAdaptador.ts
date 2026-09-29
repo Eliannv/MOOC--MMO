@@ -51,6 +51,11 @@ export const quizzesAdaptador: IQuizzesPort = {
   async agregarPregunta(idQuiz, datos) {
     return desEnvolver<Pregunta>(await httpClient.post(`/quizzes/${idQuiz}/preguntas`, datos))
   },
+  async agregarPreguntasBulk(idQuiz, datos) {
+    return desEnvolver<{ preguntas: Pregunta[]; total: number }>(
+      await httpClient.post(`/quizzes/${idQuiz}/preguntas/bulk`, datos)
+    )
+  },
   async eliminarPregunta(idQuiz, idPregunta) {
     await httpClient.delete(`/quizzes/${idQuiz}/preguntas/${idPregunta}`)
   },

@@ -7,6 +7,7 @@ import { Card, CardContent } from '../componentes/ui/Card'
 import { Badge } from '../componentes/ui/Badge'
 import { Button } from '../componentes/ui/Button'
 import type { TipoItem } from '../../domain/entidades'
+import { Tv } from 'lucide-react';
 
 const iconoItem: Record<TipoItem, React.ReactNode> = {
   VIDEO: <Play size={14} />,
@@ -167,7 +168,7 @@ export default function PaginaCurso() {
             <div className="lg:sticky lg:top-24">
               <Card className="overflow-hidden">
                 <div className="aspect-video bg-gradient-to-br from-soft-lilac to-soft-lavender flex items-center justify-center">
-                  <span className="text-6xl text-primary/60">📺</span>
+                  <span className="text-6xl text-primary/60"><Tv size={90}/></span>
                 </div>
                 <CardContent className="space-y-4">
                   <div className="text-center">

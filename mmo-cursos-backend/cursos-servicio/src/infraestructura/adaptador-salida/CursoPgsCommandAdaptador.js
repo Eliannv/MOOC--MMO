@@ -64,6 +64,18 @@ export default class CursoPgsCommandAdaptador extends CursoSalidaCommandPuerto {
         }
     }
 
+    obtenerEstado = async(id) => {
+        try {
+            const encontrado = await ModeloCurso.findByPk(id)
+            if (!encontrado || encontrado.deletedAt !== null) {
+                return { estado: 'error', resultado: 'Curso no encontrado' }
+            }
+            return { estado: 'ok', resultado: encontrado.estado }
+        } catch (error) {
+            return { estado: 'error', resultado: error.message }
+        }
+    }
+
     cambiarEstado = async(id, estado) => {
         const transaction = await sequelize.transaction({ isolationLevel: Transaction.ISOLATION_LEVELS.READ_COMMITTED })
         try {

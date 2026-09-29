@@ -54,6 +54,7 @@ export interface ICursosPort {
   eliminar(id: number): Promise<void>
   publicar(id: number): Promise<Curso>
   despublicar(id: number): Promise<Curso>
+  cambiarEstado(id: number, estado: string): Promise<Curso>
 }
 
 // ── Secciones ──────────────────────────────────────────────────
@@ -95,6 +96,7 @@ export interface IActividadesPort {
 export interface IQuizzesPort {
   obtenerConPreguntas(idQuiz: number): Promise<Quiz>
   agregarPregunta(idQuiz: number, datos: { enunciado: string; opciones: { texto: string; es_correcta: boolean }[] }): Promise<Pregunta>
+  agregarPreguntasBulk(idQuiz: number, datos: { preguntas: { enunciado: string; opciones: { texto: string; es_correcta: boolean }[] }[] }): Promise<{ preguntas: Pregunta[]; total: number }>
   eliminarPregunta(idQuiz: number, idPregunta: number): Promise<void>
 }
 

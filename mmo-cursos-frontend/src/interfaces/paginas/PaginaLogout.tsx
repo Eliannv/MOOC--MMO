@@ -7,7 +7,7 @@ export default function PaginaLogout() {
 
   useEffect(() => {
     cerrarSesion()
-  }, [])
+  }, [cerrarSesion])
 
   return <Navigate to="/" replace />
 }

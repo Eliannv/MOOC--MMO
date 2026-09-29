@@ -21,9 +21,10 @@ router.post('/', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), cursoControlador.crear)
 router.put('/:id', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), cursoControlador.actualizar)
 router.delete('/:id', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), cursoControlador.eliminar)
 
-// Publicar / Despublicar
+// Publicar / Despublicar / Transicionar estado
 router.put('/:id/publicar', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), cursoControlador.publicar)
 router.put('/:id/despublicar', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), cursoControlador.despublicar)
+router.patch('/:id/estado', jwtMiddleware(['INSTRUCTOR', 'ADMIN']), cursoControlador.cambiarEstado)
 
 // Secciones del curso (rutas anidadas)
 router.get('/:idCurso/secciones', jwtMiddleware(), seccionControlador.listarPorCurso)

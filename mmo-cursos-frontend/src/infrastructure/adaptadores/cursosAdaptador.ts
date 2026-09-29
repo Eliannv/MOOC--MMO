@@ -51,6 +51,9 @@ export const cursosAdaptador: ICursosPort = {
   async despublicar(id) {
     return desEnvolver<Curso>(await httpClient.put(`/cursos/${id}/despublicar`))
   },
+  async cambiarEstado(id, estado) {
+    return desEnvolver<Curso>(await httpClient.patch(`/cursos/${id}/estado`, { estado }))
+  },
 }
 
 export const seccionesAdaptador: ISeccionesPort = {

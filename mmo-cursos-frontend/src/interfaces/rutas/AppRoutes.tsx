@@ -21,6 +21,7 @@ import PaginaEstudianteQuiz from '../paginas/estudiante/PaginaEstudianteQuiz'
 // Instructor
 import PaginaInstructorCursos from '../paginas/instructor/PaginaInstructorCursos'
 import PaginaInstructorEditarCurso from '../paginas/instructor/PaginaInstructorEditarCurso'
+import PaginaInstructorCrearCurso from '../paginas/instructor/PaginaInstructorCrearCurso'
 
 // Admin
 import PaginaAdminCategorias from '../paginas/admin/PaginaAdminCategorias'
@@ -69,6 +70,7 @@ export function AppRoutes() {
         <Route path="/instructor" element={<GuardRol roles={['INSTRUCTOR', 'ADMIN']}><Outlet /></GuardRol>}>
           <Route index element={<Navigate to="cursos" replace />} />
           <Route path="cursos" element={<PaginaInstructorCursos />} />
+          <Route path="cursos/crear" element={<PaginaInstructorCrearCurso />} />
           <Route path="cursos/:id/editar" element={<PaginaInstructorEditarCurso />} />
         </Route>
 
