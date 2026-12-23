@@ -1,0 +1,57 @@
+@use '../../../../../shared/estilos/cursos';
+
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 8px;
+}
+
+/* Pestañas por estado, como en Reseñas y Accesos; en pantallas estrechas se desplazan en horizontal. */
+.pestanas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--borde);
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 14px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--tinta-3);
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+
+    &.activa {
+      border-bottom-color: var(--acento);
+      color: var(--tinta);
+    }
+    &:hover {
+      color: var(--tinta);
+    }
+  }
+}
+
+.contador {
+  min-width: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--elevado);
+  color: var(--tinta);
+  font-size: 12px;
+  text-align: center;
+}
+
+/* Móvil: la sub-barra Cursos | Categorías queda pegada al título, con la misma distancia al navbar que Alertas. */
+@media (max-width: 768px) {
+  :host {
+    padding-top: 0;
+    gap: 12px;
+  }
+}

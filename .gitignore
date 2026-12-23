@@ -1,9 +1,55 @@
-# Dependencias
+# Dependencias y compilados
 node_modules/
-
-# Variables de entorno
-.env
-
-# Archivos de build de React
 dist/
-build/
+.angular/
+
+# Variables de entorno (contienen contraseñas: NUNCA se suben)
+.env
+.env.*
+!.env.example
+!.env.test.example
+
+# Respaldos de base de datos y claves privadas (pg_dump, certificados, credenciales OAuth)
+*.dump
+*.backup
+*.sql.gz
+*.pem
+*.key
+*.p12
+*.pfx
+client_secret*.json
+
+# Archivos subidos por los docentes (videos, PDF, PowerPoint)
+backend/uploads/
+
+# Buzón local de correos de desarrollo (contiene enlaces de recuperación vigentes)
+backend/.buzon/
+
+# Sistema y editores
+.DS_Store
+Thumbs.db
+*.log
+.idea/
+
+# Worktrees de los teammates del refactor
+.worktrees/
+
+# Resultados de Playwright si se ejecuta fuera de e2e/ (e2e/.gitignore cubre los suyos)
+test-results/
+
+# Documentación interna (prompts, briefs, planes y ADR): se conserva en local, fuera del repositorio
+*.md
+!/README.md
+!/database/README.md
+!/e2e/README.md
+!/INFORME_AUDITORIA_SEGURIDAD.md
+
+!/DESIGN.md
+!/CLAUDE.md
+
+# Herramientas locales de agentes y pruebas
+.agents/
+.claude/
+.playwright-mcp/
+.buzon/
+skills-lock.json

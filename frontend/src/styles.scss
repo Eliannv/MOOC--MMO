@@ -1,0 +1,900 @@
+/* =====================================================================
+   MOOC - MMO · estilos globales (Movimiento de Mujeres de El Oro)
+   Sistema de diseño oficial (MMO Design Pencil.FINAL_AUDITED.pen · ADR-001):
+   rama de marca violeta (#55307E → #250935) + acento marigold (#ED932C, regla del 5 % con texto plum-900).
+   Compatible con personalización por cuenta (migración 045 · paletaPersonal).
+   ===================================================================== */
+
+:root,
+/* Restablece los tokens oficiales dentro de un bloque (vista previa de Apariencia con el color oficial). */
+.tokens-oficiales {
+  /* ------------------------------------------------------------ rama de marca MMO (Pencil) */
+  --violet-700: #55307e;
+  --violet-600: #80498f;
+  --violet-300: #ad98c4;
+  --violet-200: #d5b8dc;
+  --violet-050: #f4f0f7;
+  --violet-025: #e4deea;
+  --plum-900: #250935;
+  --marigold: #ed932c;
+  --marigold-hover: #d97f18;
+  --gray-500: #6e6e6e;
+
+  /* ------------------------------------------------------------ superficies y líneas */
+  --suelo: var(--violet-050); /* fondo de los paneles (#F4F0F7) */
+  --superficie: #ffffff;
+  --superficie-2: var(--violet-050);
+  --elevado: var(--violet-050); /* escalón de tono: filas de módulo, bloques de cifras */
+  --activo: #ebe4f2; /* hover tonal suave */
+  --borde: var(--violet-025); /* borde de tarjeta y panel (#E4DEEA) */
+  --borde-fuerte: var(--violet-200); /* borde destacado (#D5B8DC) */
+  --regla: #efeaf4; /* reglas de fila en tablas */
+  --borde-control: #8e7ba3; /* contorno de campos: ≥ 3,5:1 sobre blanco y --suelo (WCAG 1.4.11) */
+
+  /* ------------------------------------------------------------ texto */
+  --tinta: var(--plum-900); /* #250935 · > 16:1 sobre blanco */
+  --tinta-2: #4b3959; /* secundario > 9:1 */
+  --tinta-3: #5e5566; /* metadatos y cabeceras: > 6:1 sobre --suelo y > 5,7:1 sobre --activo */
+
+  /* ------------------------------------------------------------ acento (violeta MMO) */
+  --acento: var(--violet-700); /* #55307E · contraste 9,9:1 con texto blanco */
+  --acento-hover: var(--plum-900); /* #250935 · contraste 16,5:1 con texto blanco */
+  --acento-secundario: var(--violet-600); /* #80498F */
+  --acento-suave: var(--violet-050); /* fila activa, insignia «Nuevo» */
+  --acento-pista: var(--violet-200); /* pistas de progreso */
+  --acento-tinta: var(--plum-900); /* texto sobre los tintes: > 14:1 sobre suave, > 9,5:1 sobre pista */
+  --secundario: var(--marigold);
+  --secundario-suave: var(--violet-050);
+  --halo-foco: rgb(85 48 126 / 18%);
+  --burbuja-acceso: var(--violet-200);
+  --presentacion-acceso: var(--violet-050);
+  --detalle-en-banda: var(--violet-200);
+  --fondo-toast: var(--plum-900);
+
+  /* ------------------------------------------------------------ estrellas (marigold / ámbar accesible) */
+  --estrella: #b86b11; /* gráfico: 4,1:1 */
+  --estrella-tinta: #8a4b08; /* cifra «4,5»: 6,8:1 */
+
+  /* ------------------------------------------------------------ estados: pares accesibles MMO */
+  --positivo: #2f6b4a; /* green-700 MMO · 6,2:1 */
+  --negativo: #b3261e; /* red-700 MMO · 6,5:1 */
+  --pill-pos-fondo: #e4f3ea;
+  --pill-pos-tinta: #1e4d34; /* > 8:1 */
+  --pill-neg-fondo: #fceae9;
+  --pill-neg-tinta: #8c1d18; /* > 8:1 */
+  --pill-aviso-fondo: #fef4e6;
+  --pill-aviso-borde: #f5ce9b;
+  --pill-aviso-tinta: #7c4408; /* > 7:1 */
+  --pill-neutro-fondo: var(--violet-050);
+  --pill-neutro-tinta: #4b3959;
+
+  /* ------------------------------------------------------------ bandas oscuras (ficha, aula, pie, panel) */
+  --cabecera-oscura: var(--plum-900); /* #250935 · texto blanco ≈ 16,5:1 */
+  --cabecera-oscura-2: var(--violet-025); /* secundario sobre la banda: > 12:1 */
+
+  /* ------------------------------------------------------------ tipografía (Source Serif 4 + Inter) */
+  --fuente: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --fuente-display: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+  --fs-titulo-pagina: 32px; /* los paneles lo bajan a 24px (layout-panel) */
+  --fs-titulo-seccion: 22px;
+
+  /* ------------------------------------------------------------ espacio (escala de 4 px) */
+  --espacio-1: 4px;
+  --espacio-2: 8px;
+  --espacio-3: 12px;
+  --espacio-4: 16px;
+  --espacio-5: 24px;
+  --espacio-6: 32px;
+  --espacio-7: 48px;
+
+  /* ------------------------------------------------------------ forma y profundidad */
+  --radio-sm: 6px; /* controles */
+  --radio: 8px; /* tarjetas */
+  --radio-md: 8px;
+  --radio-lg: 12px; /* lo que flota: modal, hojas */
+  --radio-chip: 4px;
+  /* Sombras basadas en plum-900 solo en elementos flotantes. */
+  --sombra-flotante: 0 12px 32px rgb(37 9 53 / 14%);
+
+  /* ------------------------------------------------------------ movimiento (apple-design) */
+  --curva-salida: cubic-bezier(0.23, 1, 0.32, 1); /* como un muelle amortiguado (1,0): sin rebote */
+  --curva-hoja: cubic-bezier(0.32, 0.72, 0, 1); /* hojas, panel «Más», toasts */
+  --curva-entrada-salida: cubic-bezier(0.65, 0, 0.35, 1); /* acordeón y recorridos simétricos */
+  --t-pulsar: 100ms;
+  --t-micro: 160ms;
+  --t-panel: 220ms;
+  --t-hoja: 320ms;
+
+  /* ------------------------------------------------------------ capas y medidas */
+  --z-header: 50;
+  --z-modal: 100;
+  --alto-header: 64px;
+  --alto-tabbar: 64px;
+  --sobre-acento: #fff;
+  --sobre-positivo: #fff;
+  --borde-positivo: #98cfb0;
+  --positivo-hover: #214e35;
+  --foco: var(--acento); /* anillo de foco: 9,9:1 sobre blanco */
+
+  /* ------------------------------------------------------------ alias de compatibilidad
+     Apuntan a los tokens MMO para coherencia global sin romper componentes existentes. */
+  --azul-800: var(--acento-hover);
+  --azul-700: var(--acento);
+  --azul-600: var(--acento-secundario);
+  --azul-300: var(--violet-300);
+  --azul-200: var(--acento-pista);
+  --azul-100: var(--acento-pista);
+  --azul-050: var(--acento-suave);
+  --ambar-500: var(--estrella);
+  --ambar-600: var(--estrella);
+  --ambar-800: var(--pill-aviso-tinta);
+  --ambar-100: var(--pill-aviso-fondo);
+  --tinta-900: var(--tinta);
+  --tinta-800: var(--tinta);
+  --tinta-700: var(--tinta-2);
+  --gris-500: var(--tinta-3);
+  --gris-400: var(--violet-300);
+  --gris-300: var(--borde-fuerte);
+  --gris-200: var(--borde);
+  --gris-100: var(--elevado);
+  --gris-050: var(--suelo);
+  --fondo-suave: var(--suelo);
+  --blanco: var(--superficie);
+  --verde-700: var(--positivo);
+  --verde-600: var(--positivo);
+  --verde-100: var(--pill-pos-fondo);
+  --verde-050: #edf7f1;
+  --rojo-700: var(--negativo);
+  --rojo-600: var(--negativo);
+  --rojo-200: #f3c4c1;
+  --rojo-050: var(--pill-neg-fondo);
+  --morado-600: var(--acento-secundario);
+  --morado-100: var(--acento-suave);
+  --naranja-600: var(--pill-aviso-tinta);
+  --naranja-100: var(--pill-aviso-fondo);
+  --sombra: none;
+  --sombra-lg: var(--sombra-flotante);
+  --duracion: var(--t-micro);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--fuente);
+  font-size: 16px;
+  line-height: 1.5;
+  color: var(--tinta);
+  background: var(--superficie);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent; /* cada control tiene su propio estado :active */
+  /* Nombres, correos y títulos largos sin espacios se cortan en lugar de ensanchar la página en el móvil. */
+  overflow-wrap: break-word;
+}
+
+h1,
+h2,
+h3,
+h4,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--fuente-display);
+  text-wrap: balance;
+}
+
+a {
+  color: var(--acento);
+  text-decoration: none;
+}
+
+a,
+button,
+summary,
+label {
+  touch-action: manipulation;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+lucide-icon {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+
+:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 2px;
+}
+
+/* .control quita el outline nativo en :focus; con teclado conserva el anillo de foco. */
+.control:focus-visible {
+  outline: 3px solid var(--foco);
+  outline-offset: 1px;
+}
+
+/* Cifras tabulares: en tablas, KPI, duraciones, contadores y todo lo que se compara o cambia. */
+.num,
+.tabla td,
+.contador {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Red de seguridad para lo que todavía no tenga su versión reducida: los componentes migrados sustituyen el
+   desplazamiento por un fundido corto en lugar de cortarlo todo. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0s !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ---------------------------------------------------------------- layout */
+.contenedor {
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 0 24px;
+}
+
+@media (max-width: 900px) {
+  .contenedor {
+    padding: 0 16px;
+  }
+  .oculto-movil {
+    display: none !important;
+  }
+}
+
+@media (min-width: 901px) {
+  .solo-movil {
+    display: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------- texto */
+.titulo-pagina {
+  font-family: var(--fuente-display);
+  font-size: var(--fs-titulo-pagina);
+  line-height: 1.15;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.titulo-seccion {
+  font-family: var(--fuente-display);
+  font-size: var(--fs-titulo-seccion);
+  line-height: 1.25;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+
+/* Los paneles la bajan a 14px con --fs-subtitulo (layout-panel). */
+.subtitulo {
+  color: var(--tinta-2);
+  font-size: var(--fs-subtitulo, 16px);
+}
+
+/* Etiqueta pequeña que nombra un grupo (un menú, un bloque de datos): minúscula de frase, sin mayúsculas espaciadas. */
+.etiqueta-grupo {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--tinta-3);
+}
+
+.texto-suave {
+  color: var(--tinta-3);
+}
+
+.texto-verde {
+  color: var(--positivo);
+}
+
+.texto-rojo {
+  color: var(--negativo);
+}
+
+@media (max-width: 900px) {
+  :root {
+    --fs-titulo-pagina: 26px;
+    --fs-titulo-seccion: 20px;
+  }
+  .subtitulo {
+    font-size: 15px;
+  }
+}
+
+/* ---------------------------------------------------------------- botones
+   Primario: relleno del acento. Secundario: blanco con borde de control y tinta. Terciario: texto.
+   La respuesta llega al pulsar (:active), no al soltar. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid transparent;
+  border-radius: var(--radio-sm);
+  font-weight: 600;
+  font-size: 15px;
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  transition:
+    background-color var(--t-micro) var(--curva-salida),
+    border-color var(--t-micro) var(--curva-salida),
+    color var(--t-micro) var(--curva-salida),
+    transform var(--t-pulsar) var(--curva-salida);
+
+  &:active:not(:disabled, .deshabilitado) {
+    transform: scale(0.97);
+  }
+
+  /* Deshabilitado legible: tinta-3 sobre elevado (5,2:1), sin transparencia. */
+  &:disabled,
+  &.deshabilitado {
+    background: var(--elevado);
+    border-color: var(--borde);
+    color: var(--tinta-3);
+    cursor: not-allowed;
+  }
+}
+
+.btn-primario {
+  background: var(--acento);
+  color: var(--sobre-acento);
+  &:hover:not(:disabled) {
+    background: var(--acento-hover);
+  }
+}
+
+/* Regla del 5 % MMO: único CTA marigold por pantalla; nunca texto blanco, siempre plum-900 (#250935). */
+.btn-acento {
+  background: var(--marigold);
+  color: var(--plum-900);
+  &:hover:not(:disabled) {
+    background: var(--marigold-hover);
+  }
+}
+
+.btn-contorno {
+  background: var(--superficie);
+  color: var(--tinta);
+  border-color: var(--borde-control);
+  &:hover:not(:disabled) {
+    background: var(--activo);
+  }
+}
+
+.btn-suave {
+  background: var(--acento-suave);
+  color: var(--acento-tinta);
+  &:hover:not(:disabled) {
+    background: var(--acento-pista);
+  }
+}
+
+.btn-peligro {
+  background: var(--superficie);
+  color: var(--negativo);
+  border-color: var(--negativo);
+  &:hover:not(:disabled) {
+    background: var(--pill-neg-fondo);
+  }
+}
+
+.btn-texto {
+  background: transparent;
+  color: var(--acento);
+  padding: 0 8px;
+  &:hover:not(:disabled) {
+    text-decoration: underline;
+  }
+}
+
+.btn-sm {
+  min-height: 34px;
+  padding: 0 12px;
+  font-size: 14px;
+}
+
+.btn-lg {
+  min-height: 48px;
+  padding: 0 20px;
+  font-size: 16px;
+}
+
+.btn-bloque {
+  width: 100%;
+}
+
+.enlace {
+  color: var(--acento);
+  font-weight: 600;
+  background: none;
+  border: 0;
+  padding: 0;
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+/* ---------------------------------------------------------------- migas de pan
+   Ruta de navegación en una línea que parte si no cabe; cada vista ajusta sus colores (la ficha, sobre la banda). */
+.migas {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  min-width: 0;
+  font-size: 14px;
+  color: var(--tinta-3);
+  overflow-wrap: anywhere;
+}
+
+/* ---------------------------------------------------------------- pestañas subrayadas
+   Fila de pestañas sobre una línea: la activa en tinta con su línea inferior de 2px. Se desliza en horizontal si
+   no cabe. Úsese con role="tablist" y botones role="tab" con aria-selected (o la clase .activa). */
+.pestanas-linea {
+  display: flex;
+  gap: 24px;
+  min-width: 0;
+  border-bottom: 1px solid var(--borde);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+
+  > button,
+  > a {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    min-height: 48px;
+    padding: 0 2px;
+    border: 0;
+    border-bottom: 2px solid transparent;
+    background: none;
+    color: var(--tinta-3);
+    font: inherit;
+    font-weight: 700;
+    white-space: nowrap;
+    transition:
+      color var(--t-micro) var(--curva-salida),
+      border-color var(--t-micro) var(--curva-salida);
+
+    &:hover {
+      color: var(--tinta);
+    }
+    &[aria-selected='true'],
+    &[aria-current='page'],
+    &.activa {
+      color: var(--tinta);
+      border-bottom-color: var(--tinta);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- chips y estados */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--pill-neutro-fondo);
+  color: var(--pill-neutro-tinta);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.chip-azul {
+  background: var(--acento-suave);
+  color: var(--acento-tinta);
+}
+
+/* Filtros en píldora: el activo en el tinte del acento, no relleno del tono pleno. */
+.chip-filtro {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--borde);
+  background: var(--superficie);
+  color: var(--tinta);
+  font-size: 14px;
+  font-weight: 500;
+  transition:
+    background-color var(--t-micro) var(--curva-salida),
+    border-color var(--t-micro) var(--curva-salida),
+    transform var(--t-pulsar) var(--curva-salida);
+
+  &:hover {
+    background: var(--activo);
+  }
+  &:active {
+    transform: scale(0.97);
+  }
+  &.activo {
+    background: var(--acento);
+    border-color: var(--acento);
+    color: var(--sobre-acento);
+  }
+}
+
+/* Estado de un curso: pares pálidos en minúscula de frase. */
+.estado {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.estado-borrador {
+  background: var(--pill-neutro-fondo);
+  color: var(--pill-neutro-tinta);
+}
+.estado-revision {
+  background: var(--acento-suave);
+  color: var(--acento-tinta);
+}
+.estado-publicado {
+  background: var(--pill-pos-fondo);
+  color: var(--pill-pos-tinta);
+}
+.estado-rechazado {
+  background: var(--pill-neg-fondo);
+  color: var(--pill-neg-tinta);
+}
+/* Suspendido por la administración: aviso con borde, distinto de «rechazado». */
+.estado-suspendido {
+  background: var(--pill-aviso-fondo);
+  color: var(--pill-aviso-tinta);
+  box-shadow: inset 0 0 0 1px var(--pill-aviso-borde);
+}
+
+.punto-estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+
+  &::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: currentColor;
+  }
+
+  &.activo {
+    background: var(--pill-pos-fondo);
+    color: var(--pill-pos-tinta);
+  }
+  &.inactivo {
+    background: var(--pill-neutro-fondo);
+    color: var(--tinta-3);
+  }
+}
+
+/* Contador de una cola que pide acción. */
+.contador {
+  display: inline-grid;
+  place-items: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: var(--acento-suave);
+  color: var(--acento-tinta);
+  font-size: 12px;
+  font-weight: 700;
+}
+
+/* ---------------------------------------------------------------- tarjetas
+   Separadas por un borde de 1px o un escalón de tono; sin sombra en reposo. */
+.tarjeta {
+  background: var(--superficie);
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+
+.tarjeta-suave {
+  background: var(--elevado);
+  border-radius: var(--radio);
+}
+
+.grid-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 16px;
+}
+
+@media (max-width: 900px) {
+  .grid-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+}
+
+/* ---------------------------------------------------------------- formularios */
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.etiqueta {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--tinta);
+}
+
+.control {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--borde-control);
+  border-radius: var(--radio-sm);
+  background: var(--superficie);
+  font-size: 15px;
+  color: var(--tinta);
+  outline: none;
+  transition: border-color var(--t-micro) var(--curva-salida);
+
+  &::placeholder {
+    color: var(--tinta-3);
+  }
+  &:hover:not(:disabled, :focus) {
+    border-color: var(--tinta-3);
+  }
+  &:focus {
+    border-color: var(--acento);
+  }
+  &.invalido {
+    border-color: var(--negativo);
+  }
+}
+
+textarea.control {
+  min-height: 110px;
+  resize: vertical;
+  line-height: 1.5;
+}
+
+select.control {
+  appearance: none;
+  background-color: var(--superficie);
+  color: var(--tinta);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%235E5566' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' viewBox='0 0 24 24'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  padding-right: 40px;
+}
+
+/* Campo con ícono a la izquierda (y opcionalmente botón a la derecha) */
+.control-icono {
+  position: relative;
+  display: flex;
+  align-items: center;
+
+  > lucide-icon:first-child {
+    position: absolute;
+    left: 14px;
+    color: var(--tinta-3);
+    pointer-events: none;
+  }
+  > .control {
+    padding-left: 44px;
+  }
+  > .accion-control {
+    position: absolute;
+    right: 8px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: var(--radio-sm);
+    background: transparent;
+    color: var(--tinta-3);
+    &:hover {
+      background: var(--activo);
+    }
+  }
+}
+
+.ayuda {
+  font-size: 13px;
+  color: var(--tinta-3);
+}
+
+.error-campo {
+  font-size: 13px;
+  color: var(--negativo);
+}
+
+.casilla {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  font-size: 15px;
+
+  input {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--acento);
+    cursor: pointer;
+  }
+}
+
+/* ---------------------------------------------------------------- avisos */
+.aviso {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 12px 14px;
+  border-radius: var(--radio);
+  background: var(--acento-suave);
+  font-size: 14px;
+  color: var(--tinta);
+
+  lucide-icon {
+    color: var(--acento);
+    margin-top: 1px;
+  }
+
+  &.error {
+    background: var(--pill-neg-fondo);
+    color: var(--pill-neg-tinta);
+    lucide-icon {
+      color: var(--negativo);
+    }
+  }
+  &.exito {
+    background: var(--pill-pos-fondo);
+    color: var(--pill-pos-tinta);
+    lucide-icon {
+      color: var(--positivo);
+    }
+  }
+}
+
+/* ---------------------------------------------------------------- tablas
+   Reglas y alineación: cabecera gris de 12px en minúscula de frase, sin banda; números a la derecha. */
+.tabla-contenedor {
+  /* Posicionado: así el texto .visualmente-oculto (absoluto) de las celdas queda dentro de la caja que se desplaza
+     y no ensancha la página. */
+  position: relative;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  overflow-x: auto;
+  background: var(--superficie);
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+
+  th {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--borde);
+    color: var(--tinta-3);
+    font-size: 12px;
+    font-weight: 500;
+    text-align: left;
+    white-space: nowrap;
+  }
+  td {
+    padding: 12px 16px;
+    border-top: 1px solid var(--regla);
+    vertical-align: middle;
+  }
+  tbody tr:first-child td {
+    border-top: 0;
+  }
+  th.num,
+  td.num {
+    text-align: right;
+  }
+}
+
+/* ---------------------------------------------------------------- migas de pan */
+.migas {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 14px;
+  color: var(--tinta-3);
+
+  a {
+    color: var(--acento);
+    font-weight: 500;
+  }
+  lucide-icon {
+    color: var(--tinta-3);
+  }
+}
+
+/* ---------------------------------------------------------------- utilidades */
+.fila {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.separador {
+  border: 0;
+  border-top: 1px solid var(--borde);
+  margin: 0;
+}
+
+.visualmente-oculto {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Silueta de carga: un bloque gris plano con el tamaño final de cada valor, sin brillo ni movimiento, para que
+   la vista no salte cuando llegan los datos. */
+.esqueleto {
+  display: block;
+  background: var(--elevado);
+}
+
+/* Impresión (p. ej. «Imprimir reporte» de Revisión de cursos): el panel imprime solo el contenido, sin menú ni barra. */
+@media print {
+  app-layout-panel > .lateral,
+  app-layout-panel .barra-superior {
+    display: none;
+  }
+}

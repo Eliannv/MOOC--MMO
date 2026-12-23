@@ -1,0 +1,266 @@
+// Pantalla dividida de acceso. Solo tokens de styles.scss: se adapta a la personalización de la cuenta.
+
+.pagina {
+  display: grid;
+  grid-template-columns: 55fr 45fr;
+  min-height: 100dvh;
+  background: var(--superficie);
+}
+
+/* ------------------------------------------------------------ panel editorial */
+.editorial {
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  color: var(--sobre-acento);
+  background: linear-gradient(
+    135deg,
+    var(--cabecera-oscura) 0%,
+    color-mix(in srgb, var(--acento) 75%, var(--cabecera-oscura)) 50%,
+    var(--acento) 100%
+  );
+
+  // Dos manchas orgánicas difuminadas: dan profundidad sin salirse de la paleta.
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    z-index: -2;
+    border-radius: 50%;
+    filter: blur(64px);
+    pointer-events: none;
+  }
+  &::before {
+    top: -120px;
+    right: -80px;
+    width: 520px;
+    height: 520px;
+    background: var(--acento-secundario);
+    opacity: 0.35;
+  }
+  &::after {
+    bottom: -200px;
+    left: -160px;
+    width: 560px;
+    height: 560px;
+    background: var(--acento);
+    opacity: 0.45;
+  }
+}
+
+.floral {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.32;
+  mix-blend-mode: screen;
+  pointer-events: none;
+}
+
+.editorial-contenido {
+  display: flex;
+  flex-direction: column;
+  gap: var(--espacio-6);
+  min-height: 100dvh;
+  padding: var(--espacio-7);
+}
+
+.ilustracion {
+  position: relative; // la imagen no dicta la altura: el arte se ajusta al espacio libre
+  flex: 1;
+  min-height: 240px;
+  margin: 0;
+
+  img {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    mix-blend-mode: lighten; // el fondo oscuro del arte se funde con el degradado
+  }
+}
+
+.titular {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+
+  h1 {
+    font-family: var(--fuente-display);
+    font-size: 36px;
+    line-height: 1.15;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+
+    span {
+      color: var(--detalle-en-banda);
+    }
+  }
+}
+
+.descripcion {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--cabecera-oscura-2);
+}
+
+.franja {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin: 12px 0 0;
+  padding: 12px 18px;
+  border: 1px solid rgb(255 255 255 / 16%);
+  border-radius: var(--radio-lg);
+  background: rgb(255 255 255 / 8%);
+  list-style: none;
+  font-size: 13px;
+  font-weight: 600;
+
+  li::before {
+    content: '• ';
+  }
+}
+
+.pie-institucional {
+  padding-top: var(--espacio-4);
+  border-top: 1px solid rgb(255 255 255 / 16%);
+  font-size: 12px;
+  color: var(--cabecera-oscura-2);
+}
+
+/* ------------------------------------------------------------ panel de acceso */
+.acceso {
+  display: grid;
+  place-items: center;
+  padding: var(--espacio-7) var(--espacio-5);
+  background: var(--superficie);
+}
+
+.columna {
+  width: 100%;
+  max-width: 400px;
+}
+
+.marca-escritorio {
+  margin-bottom: var(--espacio-6);
+}
+
+.marca {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+
+  span {
+    font-size: 13px;
+    color: var(--tinta-3);
+  }
+  &.claro {
+    flex-direction: row;
+    gap: var(--espacio-3);
+    span {
+      color: var(--cabecera-oscura-2);
+    }
+  }
+}
+
+.volver {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-left: -10px;
+  border: 0;
+  background: none;
+  color: var(--sobre-acento);
+}
+
+/* ------------------------------------------------------------------- teléfono */
+.onda-movil {
+  position: absolute;
+  inset: auto 0 -1px 0; // -1px evita la línea fantasma entre la banda y el formulario
+  display: block;
+  width: 100%;
+  height: 28px;
+  pointer-events: none;
+
+  .onda-fondo {
+    fill: var(--violet-050);
+    opacity: 0.45;
+  }
+  .onda-frente {
+    fill: var(--superficie);
+  }
+}
+
+@media (max-width: 900px) {
+  .pagina {
+    display: block;
+  }
+  .editorial::before {
+    top: -80px;
+    right: -60px;
+    width: 280px;
+    height: 280px;
+    filter: blur(48px);
+  }
+  .editorial::after {
+    display: none;
+  }
+  .editorial-contenido {
+    gap: 20px;
+    min-height: 0;
+    padding: 20px 24px 56px;
+  }
+  .barra-movil {
+    display: flex;
+    align-items: center;
+    gap: var(--espacio-2);
+  }
+  .titular {
+    gap: var(--espacio-3);
+
+    h1 {
+      font-size: 28px;
+      line-height: 1.18;
+    }
+  }
+  .descripcion {
+    font-size: 15px;
+    line-height: 1.55;
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--espacio-2);
+    margin: 4px 0 0;
+    padding: 0;
+    list-style: none;
+
+    li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border: 1px solid rgb(255 255 255 / 16%);
+      border-radius: 999px;
+      background: rgb(255 255 255 / 8%);
+      font-size: 13px;
+      font-weight: 500;
+    }
+  }
+  .acceso {
+    display: block;
+    padding: 28px var(--espacio-5) 40px;
+  }
+  .columna {
+    max-width: 440px;
+    margin: 0 auto;
+  }
+}

@@ -1,0 +1,160 @@
+<app-banda-cabecera>
+  <div class="saludo">
+    <app-avatar [texto]="auth.iniciales()" [imagen]="auth.usuario()?.fotoUrl" [tamano]="64" [solido]="true" />
+    <div class="saludo-texto">
+      <h1>Hola de nuevo, {{ auth.usuario()?.nombres }}</h1>
+      <div class="enlaces-saludo">
+        <a class="enlace-banda" [routerLink]="auth.rutaPerfil()">Completa tu perfil →</a>
+        @if (auth.esDocente()) {
+          <a class="enlace-banda" routerLink="/docente/cursos">Panel docente</a>
+        }
+        @if (auth.esAdmin()) {
+          <a class="enlace-banda" routerLink="/admin/revision">Panel de administración</a>
+        }
+      </div>
+    </div>
+  </div>
+  @if (!cargando()) {
+    <p bandaDerecha class="resumen-banda num">
+      <span>{{ continuar().length }} {{ continuar().length === 1 ? 'curso' : 'cursos' }} en progreso</span>
+      <span aria-hidden="true">·</span>
+      <span>{{ leccionesCompletadas() }} {{ leccionesCompletadas() === 1 ? 'lección completada' : 'lecciones completadas' }}</span>
+    </p>
+  }
+</app-banda-cabecera>
+
+<div class="contenedor pagina">
+  <!-- Retomar: misma tarjeta que el catálogo (portada, título, docente) con el avance debajo; abre la última lección -->
+  @if (continuar().length) {
+    <section class="seccion" aria-labelledby="t-continuar">
+      <div class="cabecera-seccion">
+        <h2 class="titulo-seccion" id="t-continuar">Continúa donde lo dejaste</h2>
+        <a class="enlace oculto-movil" routerLink="/mi-aprendizaje">Mi aprendizaje</a>
+      </div>
+      <div class="grid-cursos" role="list" aria-label="Cursos para retomar">
+        @for (i of continuarVisibles(); track i.curso.id) {
+          <app-tarjeta-curso
+            role="listitem"
+            [titulo]="i.curso.titulo"
+            [iconoCategoria]="i.curso.categoria.icono"
+            [docente]="i.curso.docente"
+            [tono]="tonoDe(i.curso.categoria.id)"
+            [enlace]="enlaceRetomar(i)"
+            [imagen]="i.curso.portadaUrl"
+          >
+            <div class="avance">
+              <app-barra-progreso [valor]="i.inscripcion.progresoPct" />
+              <span class="avance-texto num">
+                {{ i.leccionesCompletadas }} de {{ i.totalLecciones }} lecciones ·
+                {{ i.inscripcion.progresoPct === 0 ? 'Sin empezar' : i.inscripcion.progresoPct + ' %' }}
+              </span>
+            </div>
+          </app-tarjeta-curso>
+        }
+      </div>
+    </section>
+  } @else {
+    <section class="seccion vacio tarjeta-suave">
+      <lucide-icon name="graduation-cap" [size]="28" aria-hidden="true" />
+      <div>
+        <h2>Empieza tu primer curso</h2>
+        <p class="texto-suave">Cuando te inscribas, aquí aparecerá la lección donde te quedaste.</p>
+      </div>
+      <a class="btn btn-primario" routerLink="/cursos">Explorar cursos</a>
+    </section>
+  }
+
+  <section class="seccion" aria-labelledby="t-aprender">
+    <div class="cabecera-seccion">
+      <div>
+        <h2 class="titulo-seccion" id="t-aprender">Qué aprender ahora</h2>
+        <h3 class="subtitulo-seccion">Recomendados para ti</h3>
+      </div>
+      <a class="enlace" routerLink="/cursos">Explorar todos los cursos →</a>
+    </div>
+    @if (recomendados().length) {
+      <div class="grid-cursos" role="list" aria-label="Cursos recomendados">
+        @for (c of recomendados().slice(0, 4); track c.id) {
+          <app-tarjeta-curso
+            role="listitem"
+            [titulo]="c.titulo"
+            [categoria]="c.categoria.nombre"
+            [iconoCategoria]="c.categoria.icono"
+            [docente]="c.docente"
+            [calificacion]="c.calificacion"
+            [tono]="tonoDe(c.categoria.id)"
+            [enlace]="'/cursos/' + c.id"
+            [imagen]="c.portadaUrl"
+            [meta]="meta(c)"
+          />
+        }
+      </div>
+    } @else {
+      <p class="texto-suave">Explora el catálogo para encontrar cursos según tus intereses.</p>
+    }
+
+    @if (porCategoria().length && categoriaPrincipal()) {
+      <div class="cabecera-seccion cabecera-aparte">
+        <h3 class="subtitulo-seccion">
+          Porque estudias <a routerLink="/cursos" [queryParams]="{ categoria: categoriaPrincipal() }">{{ categoriaPrincipal() }}</a>
+        </h3>
+        <a class="enlace" routerLink="/cursos" [queryParams]="{ categoria: categoriaPrincipal() }">Ver más de {{ categoriaPrincipal() }} →</a>
+      </div>
+      <div class="grid-cursos" role="list" aria-label="Cursos de la misma categoría">
+        @for (c of porCategoria().slice(0, 4); track c.id) {
+          <app-tarjeta-curso
+            role="listitem"
+            [titulo]="c.titulo"
+            [categoria]="c.categoria.nombre"
+            [iconoCategoria]="c.categoria.icono"
+            [docente]="c.docente"
+            [calificacion]="c.calificacion"
+            [tono]="tonoDe(c.categoria.id)"
+            [enlace]="'/cursos/' + c.id"
+            [imagen]="c.portadaUrl"
+            [meta]="meta(c)"
+          />
+        }
+      </div>
+    }
+  </section>
+
+  <section class="seccion" aria-labelledby="t-destacados">
+    <h2 class="titulo-seccion" id="t-destacados">Cursos destacados</h2>
+    <div class="pestanas-linea" role="tablist" aria-label="Tipo de curso destacado">
+      @for (p of pestanas; track p.id) {
+        <button type="button" role="tab" [attr.aria-selected]="pestana() === p.id" [class.activa]="pestana() === p.id" (click)="pestana.set(p.id)">
+          {{ p.texto }}
+        </button>
+      }
+    </div>
+    <!-- Se vuelve a crear al cambiar de pestaña para empezar desde el primer curso -->
+    @for (p of [pestana()]; track p) {
+      <div class="grid-cursos" role="tabpanel" aria-label="Cursos destacados">
+        @for (c of destacados().slice(0, 4); track c.id) {
+          <app-tarjeta-curso
+            [titulo]="c.titulo"
+            [categoria]="c.categoria.nombre"
+            [iconoCategoria]="c.categoria.icono"
+            [docente]="c.docente"
+            [calificacion]="c.calificacion"
+            [tono]="tonoDe(c.categoria.id)"
+            [nuevo]="p === 'nuevos'"
+            [enlace]="'/cursos/' + c.id"
+            [imagen]="c.portadaUrl"
+            [meta]="meta(c)"
+          />
+        }
+      </div>
+    }
+  </section>
+
+  <section id="como-funciona" class="seccion como-funciona" aria-labelledby="t-como-funciona">
+    <h2 class="titulo-seccion" id="t-como-funciona">Cómo funciona MOOC - MMO</h2>
+    <ol class="pasos">
+      <li><strong>Elige</strong> un curso del catálogo por categoría o tema y revisa su contenido antes de inscribirte.</li>
+      <li><strong>Avanza</strong> por módulos con videos cortos de hasta 3 minutos y material descargable.</li>
+      <li><strong>Comprueba</strong> lo aprendido con la evaluación de cada módulo y sigue tu avance en tiempo real.</li>
+    </ol>
+  </section>
+</div>

@@ -1,0 +1,162 @@
+<app-banda-cabecera>
+  <h1 class="titulo-banda">Mi aprendizaje</h1>
+  <p class="subtitulo-banda">Continúa tus cursos y revisa el avance que has guardado.</p>
+</app-banda-cabecera>
+
+<div class="contenedor pagina">
+  @if (cargando()) {
+    <app-esqueleto forma="tarjetas" [cantidad]="3" etiqueta="Cargando tus cursos…" />
+  } @else if (error()) {
+    <div class="tarjeta estado-carga" role="alert">
+      <h2>No se pudo cargar Mi aprendizaje</h2>
+      <p>{{ error() }}</p>
+      <button type="button" class="btn btn-contorno" (click)="reintentar()">Reintentar</button>
+    </div>
+  } @else if (!cursos().length) {
+    <div class="vacio">
+      <lucide-icon name="book-open" [size]="30" aria-hidden="true" />
+      <h2>Todavía no te has inscrito en un curso</h2>
+      <p>Elige uno del catálogo. Lo encontrarás aquí en cuanto te inscribas.</p>
+      <a class="btn btn-primario" routerLink="/cursos">Explorar cursos</a>
+    </div>
+  } @else {
+    <section class="tarjeta resumen" aria-labelledby="t-resumen">
+      <div class="resumen-texto">
+        <h2 id="t-resumen">Tu avance, {{ auth.usuario()?.nombres }}</h2>
+        @if (principal(); as p) {
+          <p>Tu siguiente paso está en <strong>{{ p.curso.titulo }}</strong>.</p>
+          <button type="button" class="btn btn-primario retomar" (click)="abrir(p)" [disabled]="navegando() !== null">
+            {{ navegando() === p.curso.id ? 'Abriendo curso…' : 'Retomar curso →' }}
+          </button>
+        } @else if (pendientesSuspendidos()) {
+          <p>Tus cursos sin terminar están suspendidos temporalmente. Conservas tu avance para cuando vuelvan a estar disponibles.</p>
+        } @else {
+          <p>Completaste todos los cursos en los que te inscribiste.</p>
+        }
+      </div>
+      <div class="resumen-datos">
+        <app-anillo-progreso [valor]="completadas()" [total]="totalLecciones()" [tamano]="96"
+          [etiqueta]="completadas() + ' de ' + totalLecciones() + ' lecciones completadas'" />
+        <p class="num"><strong>{{ completadas() }} de {{ totalLecciones() }}</strong> lecciones completadas</p>
+      </div>
+    </section>
+
+    @if (errorNavegacion()) { <p role="alert" class="error-navegacion">{{ errorNavegacion() }}</p> }
+    <div class="herramientas" role="search" aria-label="Filtrar mis cursos">
+      <div class="filtros">
+        <div class="buscar">
+          <app-buscador-curso
+            idCampo="buscar-mis-cursos"
+            etiqueta="Buscar mis cursos"
+            [nombre]="{ singular: 'curso', plural: 'cursos' }"
+            [listarAlEnfocar]="false"
+            [cursos]="opcionesCursos()"
+            [cursoId]="cursoId()"
+            [termino]="busqueda()"
+            textoTodos="Buscar mis cursos"
+            placeholder="Buscar mis cursos"
+            (seleccion)="elegirCurso($event)"
+            (terminoCambio)="cambiarBusqueda($event)"
+          />
+        </div>
+        <div class="filtro combobox">
+          <app-buscador-curso
+            idCampo="docente-aprendizaje"
+            etiqueta="Docente"
+            [nombre]="{ singular: 'docente', plural: 'docentes' }"
+            [listarAlEnfocar]="false"
+            [cursos]="opcionesDocentes()"
+            [cursoId]="idDocente()"
+            [termino]="busquedaDocente()"
+            textoTodos="Docente"
+            placeholder="Docente"
+            (seleccion)="elegirDocente($event)"
+            (terminoCambio)="cambiarBusquedaDocente($event)"
+          />
+        </div>
+        <div class="filtro combobox">
+          <app-buscador-curso
+            idCampo="categoria-aprendizaje"
+            etiqueta="Categoría"
+            [nombre]="{ singular: 'categoría', plural: 'categorías' }"
+            [listarAlEnfocar]="false"
+            [cursos]="opcionesCategorias()"
+            [cursoId]="idCategoria()"
+            [termino]="busquedaCategoria()"
+            textoTodos="Categorías"
+            placeholder="Categorías"
+            (seleccion)="elegirCategoria($event)"
+            (terminoCambio)="cambiarBusquedaCategoria($event)"
+          />
+        </div>
+        <label class="filtro">
+          <span class="visualmente-oculto">Progreso</span>
+          <select [value]="progreso()" (change)="progreso.set($any(valor($event)))">
+            <option value="">Progreso</option>
+            <option value="sin-empezar">Sin empezar</option>
+            <option value="completados">Completados</option>
+          </select>
+        </label>
+        @if (hayFiltros()) { <button type="button" class="btn btn-texto btn-sm" (click)="quitarFiltros()">Quitar filtros</button> }
+      </div>
+      <label class="orden">
+        <span>Ordenar por</span>
+        <select [value]="orden()" (change)="orden.set($any(valor($event)))">
+          <option value="reciente">Inscripción reciente</option>
+          <option value="avance">Mayor avance</option>
+          <option value="titulo">Título (A–Z)</option>
+        </select>
+      </label>
+    </div>
+
+    <p class="conteo num"><strong>{{ lista().length }}</strong> {{ lista().length === 1 ? 'curso' : 'cursos' }}</p>
+
+    @if (lista().length) {
+      <div class="grid">
+        @for (i of lista(); track i.curso.id) {
+          <article class="curso tarjeta-curso" [class.suspendido]="i.suspendido">
+            @if (i.suspendido) {
+              <!-- D2: suspendido por la administración. No se abre ni enlaza a su ficha (salió del catálogo); el avance se conserva. -->
+              <span class="curso-portada">
+                <app-portada-curso [iconoCategoria]="i.curso.categoria.icono" [tono]="tono(i.curso.categoria.id)"
+                  [imagen]="i.curso.portadaUrl" />
+              </span>
+              <span class="curso-titulo">{{ i.curso.titulo }}</span>
+            } @else {
+              <!-- La portada y el título abren la ficha del curso; «Continuar» va directo a la lección -->
+              <a class="curso-portada" [routerLink]="['/cursos', i.curso.id]" tabindex="-1" aria-hidden="true">
+                <app-portada-curso [iconoCategoria]="i.curso.categoria.icono" [tono]="tono(i.curso.categoria.id)"
+                  [imagen]="i.curso.portadaUrl" />
+              </a>
+              <a class="curso-titulo" [routerLink]="['/cursos', i.curso.id]">{{ i.curso.titulo }}</a>
+            }
+            <span class="curso-docente">{{ i.curso.docente }}</span>
+            <div class="curso-avance">
+              <app-barra-progreso [valor]="i.inscripcion.progresoPct" [verde]="i.inscripcion.estado === 'COMPLETADA'" />
+              <span class="estado-texto num">{{ i.leccionesCompletadas }}/{{ i.totalLecciones }} lecciones ·
+                {{ i.inscripcion.estado === 'COMPLETADA' ? 'Completado' : i.inscripcion.progresoPct + '% completado' }}</span>
+            </div>
+            @if (i.suspendido) {
+              <p class="aviso-suspendido" role="note">
+                <lucide-icon name="circle-pause" [size]="16" aria-hidden="true" />
+                <span><strong>Curso suspendido.</strong> La administración lo suspendió temporalmente. Conservas tu avance
+                  y podrás continuar cuando vuelva a estar disponible.</span>
+              </p>
+            } @else {
+              <button type="button" class="btn btn-primario abrir-curso" [disabled]="navegando() !== null" (click)="abrir(i)">
+                {{ navegando() === i.curso.id ? 'Abriendo…' : i.inscripcion.ultimaLeccionId ? 'Continuar' : 'Empezar' }}
+              </button>
+            }
+          </article>
+        }
+      </div>
+    } @else {
+      <div class="vacio">
+        <lucide-icon name="search" [size]="28" aria-hidden="true" />
+        <strong>Ningún curso coincide con los filtros</strong>
+        <p>Prueba otra búsqueda o quita los filtros.</p>
+        <button type="button" class="btn btn-contorno" (click)="quitarFiltros()">Quitar filtros</button>
+      </div>
+    }
+  }
+</div>

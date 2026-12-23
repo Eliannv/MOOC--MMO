@@ -1,0 +1,183 @@
+:host {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 8px;
+}
+.cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  .btn { display: inline-flex; align-items: center; gap: 8px; }
+}
+.nombre {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  > span:last-child { display: grid; gap: 2px; }
+  strong { font-weight: 600; }
+  small { font-size: 13px; white-space: normal; max-width: 42ch; }
+}
+.icono {
+  display: grid;
+  place-items: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radio);
+  background: var(--acento-pista);
+  color: var(--acento);
+}
+tr.inactiva .icono { background: var(--elevado); color: var(--tinta-3); }
+td { white-space: nowrap; }
+.acciones { display: flex; justify-content: flex-end; gap: 6px; }
+.btn-texto-peligro {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--negativo);
+  &:hover:not(:disabled) { background: var(--pill-neg-fondo); }
+}
+.fila-esqueleto { height: 56px; margin: 8px 12px; border-radius: var(--radio); }
+
+.formulario { display: grid; gap: 16px; }
+.campo {
+  display: grid;
+  gap: 6px;
+  > span { font-weight: 600; }
+  textarea { resize: vertical; }
+}
+.interruptor {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  input { width: 18px; height: 18px; accent-color: var(--acento); }
+}
+.error { margin: 0; color: var(--negativo); }
+.texto-modal { margin: 0; line-height: 1.55; color: var(--tinta); }
+
+/* Selector de ícono: radios nativos (flechas del teclado dentro del grupo) dibujados como baldosas. */
+.selector-icono {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  legend { margin-bottom: 4px; padding: 0; font-weight: 600; }
+  .ayuda { margin: 0; }
+}
+.rejilla-iconos {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 6px;
+}
+.opcion-icono {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  color: var(--tinta-2);
+  cursor: pointer;
+  &:hover { background: var(--acento-suave); }
+  &.elegido {
+    border-color: var(--acento);
+    background: var(--acento-pista);
+    color: var(--acento-tinta);
+    box-shadow: inset 0 0 0 1px var(--acento);
+  }
+  &:has(input:focus-visible) { outline: 3px solid var(--acento); outline-offset: 2px; }
+}
+
+.resumen-cursos {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: var(--radio);
+  background: var(--acento-suave);
+  color: var(--tinta);
+}
+.opciones-cursos { display: grid; gap: 8px; margin: 0; padding: 0; border: 0; }
+.opcion {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  cursor: pointer;
+  input { width: 18px; height: 18px; margin-top: 2px; accent-color: var(--acento); }
+  span { display: grid; gap: 2px; }
+  small { font-size: 13px; line-height: 1.45; }
+  &:has(input:checked) { border-color: var(--acento); background: var(--acento-suave); }
+}
+.pie { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; }
+
+@media (max-width: 900px) {
+  .cabecera { flex-direction: column; .btn { width: 100%; justify-content: center; } }
+}
+
+@media (max-width: 760px) {
+  .tabla-contenedor {
+    border: 0;
+    background: transparent;
+    overflow-x: visible;
+  }
+  .tabla,
+  .tabla tbody {
+    display: grid;
+    gap: 12px;
+    width: 100%;
+    min-width: 0;
+  }
+  .tabla thead {
+    display: none;
+  }
+  .tabla tbody tr {
+    display: grid;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio-md);
+    background: var(--superficie);
+  }
+  .tabla tbody td {
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+  .tabla tbody td.celda-dato,
+  .tabla tbody td.celda-estado {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 14px;
+    &::before {
+      content: attr(data-etiqueta);
+      color: var(--tinta-2);
+      font-weight: 500;
+    }
+  }
+  .tabla tbody td.celda-acciones {
+    padding-top: 10px;
+    border-top: 1px solid var(--borde);
+    .acciones {
+      justify-content: stretch;
+      .btn {
+        flex: 1;
+        justify-content: center;
+        min-height: 44px;
+      }
+    }
+  }
+}
+
+/* Móvil: la sub-barra Cursos | Categorías queda pegada al título, con la misma distancia al navbar que Alertas. */
+@media (max-width: 768px) {
+  :host {
+    padding-top: 0;
+    gap: 12px;
+  }
+}

@@ -1,0 +1,663 @@
+.pagina {
+  padding: 28px 0 48px;
+}
+
+.estado-carga {
+  padding: 32px 0;
+  min-height: 180px;
+
+  p {
+    margin: 12px 0;
+  }
+}
+
+/* Aula sobre el fondo de la plataforma: barra compacta arriba, escenario enmarcado y temario como tarjeta elevada. */
+.aula {
+  --ancho-temario: 380px;
+  /* Neutros del aula: gris del sistema sobre blanco, para que ninguna zona herede el lila de la marca. */
+  --g-suave: color-mix(in srgb, var(--gray-500) 8%, var(--superficie));
+  --g-linea: color-mix(in srgb, var(--gray-500) 16%, var(--superficie));
+  --g-borde: color-mix(in srgb, var(--gray-500) 22%, var(--superficie));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--ancho-temario);
+  align-items: start;
+  min-height: calc(100dvh - var(--alto-header));
+  background: var(--superficie);
+  position: relative;
+
+  &.sidebar-colapsado {
+    grid-template-columns: 1fr;
+  }
+}
+
+.barra-aula {
+  grid-column: 1 / -1;
+}
+
+.aula-principal {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 16px 16px 0 24px;
+}
+
+/* Escenario del vídeo: marco limpio con esquinas suaves y sombra sutil, no una franja a todo el ancho. */
+.escenario {
+  position: relative;
+  overflow: hidden;
+  border-radius: var(--radio-lg);
+  box-shadow: 0 8px 24px color-mix(in srgb, var(--plum-900) 14%, transparent);
+  background: var(--cabecera-oscura);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 280px;
+  user-select: none;
+  -webkit-user-select: none;
+  caret-color: transparent;
+  cursor: default;
+  outline: none;
+}
+
+/* Hereda del escenario: sin selección de texto ni cursor de inserción. */
+.escenario-interior {
+  position: relative;
+  width: 100%;
+  margin: 0 auto;
+}
+
+.escenario-documento {
+  background: var(--g-suave);
+  border: 1px solid var(--g-borde);
+  box-shadow: none;
+  padding: 20px;
+
+  .escenario-interior {
+    max-width: 1100px;
+  }
+}
+
+/* Evaluación: deja sitio a las flechas flotantes */
+.escenario-evaluacion {
+  align-items: flex-start;
+
+  .escenario-interior {
+    max-width: 960px;
+    padding: 8px 64px;
+  }
+}
+
+.marca-evaluacion {
+  cursor: default;
+}
+
+.contenido-pendiente {
+  display: grid;
+  place-content: center;
+  gap: 8px;
+  aspect-ratio: 16 / 9;
+  padding: 24px;
+  color: var(--cabecera-oscura-2);
+  text-align: center;
+}
+
+/* Flechas flotantes sobre vídeo */
+.nav-video {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--cabecera-oscura) 85%, transparent);
+  color: var(--sobre-acento);
+  border: 1px solid rgb(255 255 255 / 25%);
+  transition: background-color var(--t-micro), border-color var(--t-micro), transform var(--t-pulsar);
+
+  &:hover {
+    background: var(--acento);
+  }
+  &:active {
+    transform: translateY(-50%) scale(0.94);
+  }
+}
+
+.nav-video-prev {
+  left: 14px;
+}
+
+.nav-video-next {
+  right: 14px;
+}
+
+/* Botones alternar temario */
+.btn-abrir-sidebar-flotante {
+  position: absolute;
+  top: 14px;
+  right: 16px;
+  z-index: 25;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border-radius: var(--radio);
+  border: 1px solid rgb(255 255 255 / 20%);
+  background: color-mix(in srgb, var(--cabecera-oscura) 85%, transparent);
+  color: var(--sobre-acento);
+  font-size: 13px;
+  font-weight: 600;
+
+  &:hover {
+    background: var(--tinta);
+  }
+}
+
+.btn-cerrar-sidebar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radio-sm);
+  background: transparent;
+  color: var(--tinta-3);
+
+  &:hover {
+    background: var(--activo);
+    color: var(--tinta);
+  }
+}
+
+/* Visor PDF para lecciones de tipo documento */
+.visor {
+  border-radius: var(--radio-md);
+  overflow: hidden;
+  background: var(--borde);
+}
+
+.barra-visor {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 18px;
+  background: var(--tinta);
+  color: var(--blanco);
+
+  .archivo {
+    flex: 1;
+    font-weight: 600;
+    font-size: 14px;
+  }
+}
+
+.mensaje-visor {
+  min-height: 160px;
+  margin: 0;
+  padding: 32px;
+}
+
+.pdf-marco {
+  width: 100%;
+  height: min(78vh, 850px);
+  min-height: 420px;
+  border: 0;
+  background: var(--blanco);
+}
+
+/* Aula cuerpo */
+.aula-cuerpo {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+  padding: 24px 4px 48px;
+}
+
+.migas-contenedor {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.titulo-leccion {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+
+  h1 {
+    font-family: var(--fuente-display);
+    font-size: 26px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+  }
+
+  .texto-suave {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--tinta-3);
+  }
+}
+
+.acciones-aula {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.form-reporte-curso {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+  }
+}
+
+.acciones-modal-reporte {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+.panel-aula {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  min-width: 0;
+}
+
+.descripcion-general {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+}
+
+.seccion-titulo {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--tinta);
+}
+
+.subtitulo-curso {
+  font-size: 18px;
+  color: var(--tinta);
+  overflow-wrap: anywhere;
+}
+
+/* Datos del curso: cada celda puede encogerse y el texto largo se recorta con elipsis (su valor completo en title). */
+.datos-curso {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 170px), 1fr));
+  gap: 12px;
+  margin: 0;
+
+  div {
+    min-width: 0;
+    padding: 10px 12px;
+    border: 1px solid var(--borde);
+    border-radius: var(--radio);
+    background: var(--superficie);
+  }
+
+  dt {
+    font-size: 13px;
+    color: var(--tinta-3);
+  }
+
+  dd {
+    margin: 0;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+}
+
+.materiales {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.sin-materiales {
+  margin: 0;
+  color: var(--tinta-3);
+}
+
+/* Temario: tarjeta elevada que acompaña al desplazamiento. */
+.temario-lateral {
+  position: sticky;
+  top: calc(var(--alto-header) + 16px);
+  height: calc(100dvh - var(--alto-header) - 32px);
+  display: flex;
+  flex-direction: column;
+  margin: 16px 24px 16px 0;
+  overflow: hidden;
+  border: 1px solid var(--g-borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--plum-900) 6%, transparent);
+  z-index: 20;
+}
+
+.temario-cabecera {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 18px;
+  background: var(--g-suave);
+  border-bottom: 1px solid var(--g-linea);
+}
+
+.temario-cabecera-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+
+  h2 {
+    font-size: 17px;
+    font-weight: 700;
+  }
+}
+
+.modulos {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.modulo {
+  border-bottom: 1px solid var(--borde);
+}
+
+.cabecera-modulo {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 14px 18px;
+  border: 0;
+  border-bottom: 1px solid var(--g-linea);
+  background: var(--g-suave);
+  color: var(--tinta);
+  text-align: left;
+
+  .nombre-modulo {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    font-size: 15px;
+    font-weight: 700;
+  }
+
+  small {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--tinta-3);
+  }
+}
+
+.lista-lecciones {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item-leccion {
+  border-bottom: 1px solid var(--g-linea);
+}
+
+.item-fila {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+  transition: background 0.15s;
+
+  &:hover {
+    background: var(--g-suave);
+  }
+}
+
+/* La lección activa es lo único con el tinte violeta de la marca en todo el temario. */
+.item-leccion.actual .item-fila {
+  background: color-mix(in srgb, var(--acento) 12%, var(--superficie));
+  box-shadow: inset 4px 0 0 var(--acento);
+
+  .item-titulo {
+    font-weight: 700;
+    color: var(--acento);
+  }
+
+  .item-meta,
+  .meta-completada {
+    color: var(--acento-tinta);
+  }
+}
+
+.item-cabecera-fila {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 18px;
+}
+
+/* Checkbox interactivo para marcar/desmarcar lección */
+.marca {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  flex: 0 0 18px;
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  padding: 0;
+  border: 1.5px solid var(--borde-control);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--sobre-acento);
+  cursor: pointer;
+  transition: background-color var(--t-micro), border-color var(--t-micro), transform var(--t-pulsar);
+
+  &:hover {
+    border-color: var(--acento);
+    background: var(--acento-suave);
+  }
+  &:active {
+    transform: scale(0.88);
+  }
+
+  &.hecha {
+    border-color: var(--positivo);
+    background: var(--positivo);
+    color: var(--sobre-positivo);
+
+    &:hover {
+      background: var(--positivo-hover);
+      border-color: var(--positivo-hover);
+    }
+  }
+}
+
+.item-enlace {
+  display: flex;
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+  color: var(--tinta);
+  text-decoration: none;
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+  }
+}
+
+.item-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  flex: 1;
+}
+
+.item-titulo {
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.item-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 12px;
+  color: var(--tinta-3);
+}
+
+.meta-completada {
+  color: var(--positivo);
+  font-weight: 600;
+}
+
+/* Recursos en submódulo */
+.item-accion-recurso {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  padding: 0 18px 10px 48px;
+  margin-top: -4px;
+}
+
+.btn-recurso-udemy {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px;
+  border-radius: var(--radio-sm);
+  border: 1px solid var(--borde-control);
+  background: var(--blanco);
+  color: var(--acento);
+  font-size: 12px;
+  font-weight: 600;
+
+  &:hover:not(:disabled) {
+    background: var(--acento);
+    border-color: var(--acento);
+    color: var(--sobre-acento);
+  }
+
+  &:disabled {
+    opacity: 0.7;
+  }
+}
+
+.icono-girando {
+  animation: girar 1s linear infinite;
+}
+
+@keyframes girar {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Responsive */
+@media (max-width: 1100px) {
+  .aula {
+    --ancho-temario: 320px;
+  }
+}
+
+@media (max-width: 900px) {
+  .aula {
+    grid-template-columns: 1fr !important;
+    min-height: 0;
+  }
+
+  .aula-principal {
+    padding: 12px 12px 0;
+  }
+
+  .escenario {
+    min-height: 220px;
+  }
+
+  .btn-cerrar-sidebar {
+    display: none;
+  }
+
+  .nav-video {
+    width: 36px;
+    height: 36px;
+  }
+
+  .nav-video-prev {
+    left: 8px;
+  }
+
+  .nav-video-next {
+    right: 8px;
+  }
+
+  .escenario-documento {
+    padding: 12px;
+  }
+
+  .escenario-evaluacion .escenario-interior {
+    padding: 10px 0 8px;
+  }
+
+  .aula-cuerpo {
+    padding: 16px 4px 20px;
+  }
+
+  .pestanas-linea {
+    gap: 14px;
+
+    > button {
+      min-height: 0;
+      padding: 10px 2px;
+      font-size: 13px;
+    }
+  }
+
+  .temario-lateral {
+    position: static;
+    height: auto;
+    max-height: none;
+    margin: 16px 16px 24px;
+  }
+
+  .titulo-leccion {
+    flex-direction: column;
+
+    h1 {
+      font-size: 22px;
+    }
+  }
+
+  .pdf-marco {
+    min-height: 360px;
+  }
+}
+

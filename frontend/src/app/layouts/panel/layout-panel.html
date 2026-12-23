@@ -1,0 +1,232 @@
+<!-- Menú lateral claro con etiquetas (≥ 1200 px) o riel de 64 px con tooltip (901-1199 px). En el móvil, la barra
+     inferior. Las etiquetas siempre están en el DOM: son el nombre accesible de cada enlace en el riel. -->
+<aside class="lateral oculto-movil">
+  <div class="cabecera-lateral">
+    <a class="marca" [routerLink]="config().inicio" [attr.aria-label]="'Inicio del panel ' + config().etiqueta">
+      <app-logo [tamano]="22" [claro]="true" [soloIcono]="true" />
+      <span class="marca-texto">MOOC - MMO</span>
+    </a>
+
+    @if (ambitos().length) {
+      <div class="selector-panel-contenedor">
+        <button
+          type="button"
+          class="btn-rol-selector"
+          (click)="alternarConmutador('lateral', $event)"
+          [class.activo]="conmutadorAbierto('lateral')"
+          [attr.aria-expanded]="conmutadorAbierto('lateral')"
+          aria-haspopup="menu"
+          aria-label="Cambiar de panel"
+        >
+          <span class="rol-texto">{{ config().etiqueta }}</span>
+          <lucide-icon
+            name="chevron-down"
+            [size]="13"
+            class="flecha-selector"
+            [class.rotada]="conmutadorAbierto('lateral')"
+            aria-hidden="true"
+          />
+        </button>
+      </div>
+
+      @if (conmutadorAbierto('lateral')) {
+        <div class="menu-desplegable-paneles menu-lateral" role="menu" (click)="$event.stopPropagation()">
+          <div class="menu-cabecera">Cambiar panel</div>
+          @for (a of ambitos(); track a.rol) {
+            <a
+              class="opcion-panel"
+              [routerLink]="a.ruta"
+              [class.activa]="a.activo"
+              role="menuitem"
+              (click)="cerrarConmutador()"
+            >
+              <span class="opcion-icono-wrap">
+                <lucide-icon [name]="a.icono" [size]="16" aria-hidden="true" />
+              </span>
+              <span class="opcion-texto">{{ a.nombreCompleto }}</span>
+              @if (a.activo) {
+                <lucide-icon name="check" [size]="15" class="opcion-check" aria-hidden="true" />
+              }
+            </a>
+          }
+        </div>
+      }
+    } @else {
+      <span class="rol-estatico">{{ config().etiqueta }}</span>
+    }
+  </div>
+
+  <nav class="menu-navegacion" aria-label="Menú del panel">
+    @for (grupo of grupos(); track grupo.nombre) {
+    <div class="grupo" role="group" [attr.aria-label]="grupo.nombre">
+      <span class="grupo-nombre" aria-hidden="true">{{ grupo.nombre }}</span>
+      @for (item of grupo.items; track item.ruta) {
+      <a class="item" [routerLink]="item.ruta" routerLinkActive="activo" ariaCurrentWhenActive="page"
+        [routerLinkActiveOptions]="{ exact: item.exacto ?? false }" [attr.data-etiqueta]="item.etiqueta"
+        [class.activo-alias]="activaPorAlias(item)" [attr.aria-current]="activaPorAlias(item) ? 'page' : null">
+        <span class="item-icono">
+          <lucide-icon [name]="item.icono" [size]="18" aria-hidden="true" />
+          @if (item.destacado) {
+          <span class="aviso-punto" aria-hidden="true"></span>
+          }
+        </span>
+        <span class="item-texto">{{ item.etiqueta }}</span>
+        @if (item.contador) {
+        <span class="num" [class.contador]="item.destacado" [class.numero]="!item.destacado">{{ item.contador }}</span>
+        }
+      </a>
+      }
+    </div>
+    }
+
+  </nav>
+
+  <!-- Cuenta al pie del menú: única entrada a perfil, vista estudiante y cierre de sesión en escritorio. -->
+  <div class="cuenta-pie" role="group" aria-label="Cuenta">
+    <div class="cuenta-quien">
+      <app-avatar [texto]="auth.iniciales()" [imagen]="auth.usuario()?.fotoUrl" [tamano]="36" [solido]="true" />
+      <span class="cuenta-datos">
+        <strong>{{ auth.nombreCompleto() }}</strong>
+        <small>{{ rolUsuario() }}</small>
+      </span>
+    </div>
+    @for (item of cuenta(); track item.ruta) {
+    <a class="item" [routerLink]="item.ruta" routerLinkActive="activo" ariaCurrentWhenActive="page"
+      [attr.data-etiqueta]="item.etiqueta">
+      <span class="item-icono"><lucide-icon [name]="item.icono" [size]="18" aria-hidden="true" /></span>
+      <span class="item-texto">{{ item.etiqueta }}</span>
+    </a>
+    }
+    <a class="item" routerLink="/" data-etiqueta="Vista estudiante">
+      <span class="item-icono"><lucide-icon name="graduation-cap" [size]="18" aria-hidden="true" /></span>
+      <span class="item-texto">Vista estudiante</span>
+    </a>
+    <button type="button" class="item" data-etiqueta="Cerrar sesión" (click)="auth.cerrarSesion()">
+      <span class="item-icono"><lucide-icon name="log-out" [size]="18" aria-hidden="true" /></span>
+      <span class="item-texto">Cerrar sesión</span>
+    </button>
+  </div>
+</aside>
+
+<div class="marco">
+  <header class="barra-superior">
+    <div class="marca-movil solo-movil">
+      <a class="marca-enlace" [routerLink]="config().inicio" [attr.aria-label]="'Inicio del panel ' + config().etiqueta">
+        <app-logo [tamano]="16" [soloIcono]="true" />
+        <span class="marca-texto">MOOC</span>
+      </a>
+
+      @if (ambitos().length) {
+        <div class="selector-panel-contenedor">
+          <button
+            type="button"
+            class="btn-rol-selector"
+            (click)="alternarConmutador('barra', $event)"
+            [class.activo]="conmutadorAbierto('barra')"
+            [attr.aria-expanded]="conmutadorAbierto('barra')"
+            aria-haspopup="menu"
+            aria-label="Cambiar de panel"
+          >
+            <span class="rol-texto">{{ config().etiqueta }}</span>
+            <lucide-icon
+              name="chevron-down"
+              [size]="13"
+              class="flecha-selector"
+              [class.rotada]="conmutadorAbierto('barra')"
+              aria-hidden="true"
+            />
+          </button>
+        </div>
+
+        @if (conmutadorAbierto('barra')) {
+          <div class="menu-desplegable-paneles menu-barra" role="menu" (click)="$event.stopPropagation()">
+            <div class="menu-cabecera">Cambiar panel</div>
+            @for (a of ambitos(); track a.rol) {
+              <a
+                class="opcion-panel"
+                [routerLink]="a.ruta"
+                [class.activa]="a.activo"
+                role="menuitem"
+                (click)="cerrarConmutador()"
+              >
+                <span class="opcion-icono-wrap">
+                  <lucide-icon [name]="a.icono" [size]="16" aria-hidden="true" />
+                </span>
+                <span class="opcion-texto">{{ a.nombreCompleto }}</span>
+                @if (a.activo) {
+                  <lucide-icon name="check" [size]="15" class="opcion-check" aria-hidden="true" />
+                }
+              </a>
+            }
+          </div>
+        }
+      } @else {
+        <span class="rol-estatico">{{ config().etiqueta }}</span>
+      }
+    </div>
+
+    <span class="seccion oculto-movil">
+      @if (ambitos().length) {
+        <div class="selector-panel-contenedor seccion-conmutador">
+          <button
+            type="button"
+            class="btn-rol-breadcrumb"
+            (click)="alternarConmutador('barra', $event)"
+            [class.activo]="conmutadorAbierto('barra')"
+            [attr.aria-expanded]="conmutadorAbierto('barra')"
+            aria-haspopup="menu"
+            aria-label="Cambiar de panel"
+          >
+            <strong>{{ config().etiqueta }}</strong>
+            <lucide-icon
+              name="chevron-down"
+              [size]="13"
+              class="flecha-selector"
+              [class.rotada]="conmutadorAbierto('barra')"
+              aria-hidden="true"
+            />
+          </button>
+
+          @if (conmutadorAbierto('barra')) {
+            <div class="menu-desplegable-paneles menu-barra" role="menu" (click)="$event.stopPropagation()">
+              <div class="menu-cabecera">Cambiar panel</div>
+              @for (a of ambitos(); track a.rol) {
+                <a
+                  class="opcion-panel"
+                  [routerLink]="a.ruta"
+                  [class.activa]="a.activo"
+                  role="menuitem"
+                  (click)="cerrarConmutador()"
+                >
+                  <span class="opcion-icono-wrap">
+                    <lucide-icon [name]="a.icono" [size]="16" aria-hidden="true" />
+                  </span>
+                  <span class="opcion-texto">{{ a.nombreCompleto }}</span>
+                  @if (a.activo) {
+                    <lucide-icon name="check" [size]="15" class="opcion-check" aria-hidden="true" />
+                  }
+                </a>
+              }
+            </div>
+          }
+        </div>
+      } @else {
+        <strong>{{ config().etiqueta }}</strong>
+      }
+
+      @if (seccion()) {
+        <lucide-icon name="chevron-right" [size]="16" aria-hidden="true" />
+        {{ seccion() }}
+      }
+    </span>
+
+    <a class="vista-estudiante solo-movil" routerLink="/">Vista estudiante</a>
+    <app-menu-cuenta class="solo-movil" />
+  </header>
+
+  <main class="contenido">
+    <router-outlet />
+  </main>
+</div>
+
+<app-tab-bar [items]="config().tabs" [mas]="mas()" />

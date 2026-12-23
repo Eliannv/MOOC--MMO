@@ -1,0 +1,80 @@
+@use '../../../../shared/estilos/cursos';
+
+.panel-preparacion {
+  display: grid;
+  gap: 16px;
+  padding: 20px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-lg);
+  background: var(--superficie);
+}
+.panel-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 8px;
+  h2 { font-size: 1.05rem; margin: 0 0 3px; }
+  .estado { color: var(--tinta-2); font-size: .85rem; }
+}
+.conteo {
+  flex: 0 0 auto;
+  border-radius: 999px;
+  padding: 4px 10px;
+  background: var(--pill-aviso-fondo);
+  color: var(--pill-aviso-tinta);
+  font-size: .78rem;
+  font-weight: 700;
+  &.listo { background: var(--pill-pos-fondo); color: var(--pill-pos-tinta); }
+}
+.resumen-cifras {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 4px;
+  padding: 12px 6px;
+  border-radius: var(--radio-md);
+  background: var(--suelo);
+  text-align: center;
+  font-size: .75rem;
+  color: var(--tinta-2);
+  span { display: grid; }
+  strong { color: var(--tinta); font-size: 1.1rem; }
+}
+.texto-estado { margin: 0; font-size: .85rem; line-height: 1.45; }
+.lista-revision {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.punto {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  width: 100%;
+  margin: 0;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: var(--radio-sm);
+  background: none;
+  font: inherit;
+  font-size: .88rem;
+  line-height: 1.4;
+  text-align: left;
+  lucide-icon { flex: none; margin-top: 1px; }
+  &.ok { color: var(--tinta); lucide-icon { color: var(--positivo); } }
+  &.pendiente {
+    color: var(--tinta-2);
+    cursor: pointer;
+    lucide-icon { color: var(--negativo); }
+    span:first-of-type { flex: 1; }
+    &:hover, &:focus-visible { background: var(--acento-suave); color: var(--acento-tinta); }
+  }
+}
+.boton-enviar { width: 100%; justify-content: center; text-align: center; }
+.ayuda-panel { color: var(--tinta-2); }
+
+// En pantallas estrechas el editor ofrece «Enviar a revisión» en su barra inferior fija.
+@media (max-width: 1024px) {
+  .enviar-revision, .ayuda-panel { display: none; }
+}

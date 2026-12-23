@@ -1,0 +1,68 @@
+<div class="pdf" [class.complementario]="complementario()">
+  @if (leccion().archivo; as a) {
+    <div class="archivo-actual">
+      <p>
+        {{ complementario() ? 'Material de apoyo' : 'PDF asociado' }}: {{ a.nombreOriginal }} · {{ (a.tamanoBytes / 1048576).toFixed(2) }} MB
+      </p>
+
+      <button
+        type="button"
+        class="btn btn-contorno btn-sm"
+        [disabled]="p.ocupada() || bloqueado() || p.requiereRecarga()"
+        (click)="descargar()"
+      >
+        Descargar PDF
+      </button>
+    </div>
+  } @else if (editable()) {
+    <p class="texto-suave">
+      {{ complementario() ? 'Opcional: añade un PDF con lo que se explica en el vídeo.' : 'Esta lección todavía no tiene PDF.' }}
+    </p>
+  } @else {
+    <p class="texto-suave">
+      {{ complementario() ? 'Sin PDF de apoyo adjunto.' : 'Sin documento PDF adjunto.' }}
+    </p>
+  }
+
+  @if (editable()) {
+    <!-- El input nativo queda oculto: su texto ("Choose File") depende del idioma del navegador. -->
+    <label class="selector-pdf">
+      <span class="nombre-selector">
+        {{ leccion().archivo ? 'Reemplazar PDF' : 'Subir PDF' }}{{ complementario() ? ' de apoyo' : '' }}
+      </span>
+
+      <input
+        type="file"
+        class="entrada-oculta"
+        accept="application/pdf,.pdf"
+        [disabled]="p.ocupada() || bloqueado() || p.requiereRecarga()"
+        (change)="subir($event)"
+      />
+      <span class="btn btn-contorno btn-sm boton-archivo" aria-hidden="true">Elegir archivo PDF</span>
+
+      <small>Archivo PDF · Máximo 10 MB. El servidor comprobará el contenido.</small>
+    </label>
+  }
+
+  @if (subiendo()) {
+    <progress max="100" [attr.value]="progreso()" aria-label="Progreso de subida del PDF"></progress>
+
+    <p role="status">
+      {{ progreso() === null ? 'Subiendo PDF…' : progreso() + '% enviado; esperando confirmación…' }}
+    </p>
+  }
+
+  @if (p.error()) {
+    <p class="mensaje error" role="alert">{{ p.error() }}</p>
+  }
+
+  @if (p.requiereRecarga()) {
+    <button type="button" class="btn btn-contorno" (click)="recargar.emit()">
+      Actualizar curso
+    </button>
+  }
+
+  @if (p.exito()) {
+    <p class="mensaje exito" role="status">{{ p.exito() }}</p>
+  }
+</div>

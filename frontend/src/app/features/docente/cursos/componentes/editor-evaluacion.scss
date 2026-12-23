@@ -1,0 +1,164 @@
+@use '../../../../shared/estilos/cursos';
+
+:host { display: block; }
+
+.evaluacion {
+  display: grid;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--borde);
+  border-radius: 8px;
+  background: var(--suelo);
+}
+
+.evaluacion-resumen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  p { margin: 0; color: var(--tinta-2); line-height: 1.45; }
+  .resumen-texto { display: flex; align-items: center; gap: 2px; }
+  .btn { flex: 0 0 auto; }
+}
+
+.cuestionario { display: grid; gap: 14px; }
+
+.cuestionario-preguntas {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  > legend { margin-bottom: 4px; font-weight: 700; }
+}
+
+.pregunta {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+  margin: 0;
+  padding: 14px;
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--acento);
+  border-radius: 8px;
+  background: var(--superficie);
+  > legend { padding: 0 6px; font-weight: 700; color: var(--acento); }
+  textarea { resize: vertical; min-height: 56px; }
+  .quitar { justify-self: end; }
+}
+
+.opciones-ayuda { margin: 0; font-size: .85rem; color: var(--tinta-2); }
+
+.opciones { display: grid; gap: 6px; }
+
+.opcion {
+  display: grid;
+  grid-template-columns: 20px 26px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  &.correcta { border-color: var(--borde-positivo); background: var(--pill-pos-fondo); }
+  .marca-correcta { width: 18px; height: 18px; accent-color: var(--positivo); }
+  .control { min-width: 0; }
+}
+
+.letra {
+  display: grid;
+  place-items: center;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--elevado);
+  font-weight: 700;
+  font-size: .82rem;
+}
+
+.etiqueta-correcta { color: var(--positivo); font-size: .8rem; font-weight: 700; }
+
+.acciones { display: flex; flex-wrap: wrap; gap: 8px; }
+.btn-peligro { color: var(--negativo); border-color: var(--rojo-200); }
+.btn-sm { padding: 6px 10px; font-size: .85rem; }
+
+@media (max-width: 760px) {
+  .evaluacion {
+    padding: 8px 0 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+  }
+
+  .evaluacion-resumen {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .cuestionario-preguntas {
+    gap: 0;
+
+    > legend {
+      margin-bottom: 8px;
+      font-size: 0.95rem;
+    }
+  }
+
+  .pregunta {
+    padding: 14px 0;
+    border: 0;
+    border-top: 1px solid var(--borde);
+    border-radius: 0;
+    background: transparent;
+
+    > legend {
+      padding: 0 8px 0 0;
+      font-size: 0.95rem;
+    }
+
+    textarea.control {
+      width: 100%;
+      min-height: 76px;
+      font-size: 16px;
+      line-height: 1.45;
+    }
+  }
+
+  .opciones {
+    gap: 10px;
+  }
+
+  .opcion {
+    position: relative;
+    grid-template-columns: 20px 24px minmax(0, 1fr);
+    padding: 8px 10px;
+    gap: 8px;
+
+    .letra {
+      width: 24px;
+      height: 24px;
+      font-size: 0.78rem;
+    }
+
+    .control {
+      width: 100%;
+      min-width: 0;
+      font-size: 16px;
+      padding: 8px 10px;
+    }
+  }
+
+  .etiqueta-correcta {
+    position: absolute;
+    top: -9px;
+    right: 10px;
+    grid-column: auto;
+    padding: 1px 8px;
+    border-radius: 999px;
+    background: var(--pill-pos-fondo);
+    border: 1px solid var(--borde-positivo);
+    color: var(--pill-pos-tinta);
+    font-size: 0.72rem;
+    line-height: 1.35;
+  }
+}

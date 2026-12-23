@@ -1,0 +1,52 @@
+:host { display: block; }
+.pagina-seguimiento { display: flex; flex-direction: column; gap: 24px; }
+.cabecera { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; }
+/* Cuatro filtros en una fila (curso, categoría, estudiante y estado) que se reparten en el móvil. */
+.filtros-seguimiento {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) auto;
+  align-items: end;
+  gap: 12px 16px;
+}
+.selector-curso { display: grid; gap: 8px; min-width: 0; font-weight: 600; }
+.campo-filtro { display: grid; gap: 6px; min-width: 0; font-size: 14px; font-weight: 600; }
+.limpiar { align-self: end; }
+@media (max-width: 1100px) {
+  .filtros-seguimiento { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .filtros-seguimiento { grid-template-columns: minmax(0, 1fr); }
+}
+.grid-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+.barra-tabla { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.barra-tabla p { margin: 0; }
+.calificacion { white-space: nowrap; font-size: 15px; }
+.tabla-contenedor { overflow-x: auto; max-width: 100%; }
+.tabla { min-width: 880px; width: 100%; }
+.persona { display: flex; align-items: center; gap: 12px; white-space: nowrap; }
+.progreso { display: flex; align-items: center; gap: 12px; min-width: 180px; }
+.progreso app-barra-progreso { flex: 1; }
+.progreso strong { min-width: 48px; text-align: right; }
+.chip.en-curso { background: var(--acento-pista); color: var(--acento-tinta); font-weight: 600; }
+.chip.completado { background: var(--pill-pos-fondo); color: var(--positivo); font-weight: 600; }
+.chip.chip-curso {
+  background: var(--acento-suave);
+  color: var(--acento);
+  font-weight: 500;
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.paginacion { display: flex; justify-content: center; align-items: center; gap: 16px; }
+.nota { font-size: 14px; }
+td { white-space: nowrap; }
+@media (max-width: 900px) {
+  .cabecera { flex-direction: column; }
+  .grid-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .grid-stats { grid-template-columns: 1fr; }
+  .paginacion { flex-wrap: wrap; }
+  .selector-curso { max-width: none; }
+}

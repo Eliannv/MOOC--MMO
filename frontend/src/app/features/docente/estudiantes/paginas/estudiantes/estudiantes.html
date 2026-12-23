@@ -1,0 +1,171 @@
+<div class="pagina-seguimiento">
+  <header class="cabecera">
+    <div>
+      <h1 class="titulo-pagina">Estudiantes de mis cursos</h1>
+      <p class="subtitulo">Consulta inscripciones y avance de todos tus estudiantes o por cada curso.</p>
+    </div>
+    <a routerLink="/docente/cursos" class="btn btn-contorno">Mis cursos</a>
+  </header>
+
+  @if (cargaCursos.ocupada()) {
+    <app-esqueleto forma="filas" [cantidad]="2" etiqueta="Cargando tus cursos…" />
+  } @else if (cargaCursos.error()) {
+    <div class="mensaje error" role="alert">
+      <p>{{ cargaCursos.error() }}</p>
+      <button type="button" class="btn btn-contorno" (click)="cargarCursos()">Reintentar</button>
+    </div>
+  } @else if (cursos().length === 0) {
+    <div class="mensaje">
+      <h2>Aún no tienes cursos</h2>
+      <p>Crea un curso para consultar sus estudiantes inscritos.</p>
+      <a routerLink="/docente/cursos/nuevo/editar" class="btn btn-primario">Crear curso</a>
+    </div>
+  } @else {
+    <form class="filtros-seguimiento" role="search" aria-label="Filtrar estudiantes" (submit)="$event.preventDefault()">
+      <div class="selector-curso">
+        <app-buscador-curso
+          idCampo="curso-seguimiento"
+          etiqueta="Curso"
+          [mostrarEtiqueta]="true"
+          [cursos]="cursos()"
+          [cursoId]="cursoId()"
+          [permitirTodos]="true"
+          textoTodos="Todos mis cursos"
+          placeholder="Buscar curso…"
+          (seleccion)="cambiarCursoId($event)"
+        />
+      </div>
+      <div class="selector-curso">
+        <app-buscador-curso idCampo="categoria-seguimiento" etiqueta="Categoría" [mostrarEtiqueta]="true"
+          [nombre]="{ singular: 'categoría', plural: 'categorías' }" [listarAlEnfocar]="false"
+          [cursos]="categorias()" [cursoId]="idCategoria()" textoTodos="Todas las categorías" placeholder="Buscar categoría…"
+          (seleccion)="elegirCategoria($event)" />
+      </div>
+      <label class="campo-filtro">
+        <span>Estudiante</span>
+        <input class="control" type="search" name="q" maxlength="100" placeholder="Nombre o correo"
+          [value]="filtros().q" (input)="buscarEstudiante($any($event.target).value)" />
+      </label>
+      <label class="campo-filtro">
+        <span>Estado</span>
+        <select class="control" name="estado" [value]="filtros().estado" (change)="filtrar({ estado: $any($event.target).value })">
+          <option value="">Todos</option>
+          <option value="ACTIVA">En curso</option>
+          <option value="COMPLETADA">Completado</option>
+        </select>
+      </label>
+      @if (hayFiltros()) {
+        <button type="button" class="btn btn-texto btn-sm limpiar" (click)="limpiarFiltros()">Limpiar filtros</button>
+      }
+    </form>
+    @if (cursoId(); as seleccionado) { <app-grupos-curso [curso]="seleccionado" (actualizado)="reintentarEstudiantes()" /> }
+
+    @if (cargaEstudiantes.ocupada()) {
+      <app-esqueleto forma="filas" [cantidad]="5" [etiqueta]="'Cargando estudiantes' + (cursoSeleccionado() ? ' de ' + cursoSeleccionado()!.titulo : '') + '…'" />
+    } @else if (cargaEstudiantes.error()) {
+      <div class="mensaje error" role="alert">
+        <p>{{ cargaEstudiantes.error() }}</p>
+        <button type="button" class="btn btn-contorno" (click)="reintentarEstudiantes()">Reintentar</button>
+      </div>
+    } @else if (seguimiento(); as datos) {
+      <div class="grid-stats" role="group" [attr.aria-label]="cursoId() === null ? 'Resumen general de estudiantes' : 'Resumen del curso'">
+        <app-indicador etiqueta="Inscritos" [valor]="'' + datos.resumen.inscritos"
+          [nota]="cursoId() === null ? 'En todos tus cursos' : 'En este curso'" />
+        <app-indicador etiqueta="Completaron" [valor]="'' + datos.resumen.completados"
+          [nota]="datos.resumen.inscritos ? (pct(datos.resumen.completados, datos.resumen.inscritos) + ' % de los inscritos') : 'Sin inscritos'" />
+        <app-indicador etiqueta="Progreso promedio" [valor]="datos.resumen.progresoPromedio + ' %'" />
+        <app-indicador etiqueta="Valoración"
+          [valor]="datos.resumen.valoracion.promedio === null ? '—' : (datos.resumen.valoracion.promedio | number:'1.1-1') + ' de 5'"
+          [nota]="datos.resumen.valoracion.total === 0 ? 'Sin reseñas todavía'
+            : datos.resumen.valoracion.total + (datos.resumen.valoracion.total === 1 ? ' reseña' : ' reseñas')" />
+      </div>
+
+      <div class="barra-tabla">
+        <p class="texto-suave">
+          {{ datos.total }} {{ datos.total === 1 ? 'estudiante encontrado' : 'estudiantes encontrados' }}
+          @if (cursoSeleccionado(); as sel) {
+            en «{{ sel.titulo }}»
+          } @else {
+            en todos tus cursos
+          }
+        </p>
+      </div>
+
+      @if (datos.items.length === 0) {
+        <div class="mensaje">
+          <h2>{{ datos.total === 0 ? 'Aún no hay estudiantes inscritos' : 'No hay estudiantes en esta página' }}</h2>
+          <p>{{ datos.total === 0 ? 'Cuando se inscriban, verás aquí su avance.' : 'Vuelve a la primera página para ver las inscripciones.' }}</p>
+          @if (datos.total > 0) {
+            <button type="button" class="btn btn-contorno" (click)="cargarPagina(1)">Primera página</button>
+          }
+        </div>
+      } @else {
+        <div class="tabla-contenedor" role="region" aria-label="Estudiantes inscritos" tabindex="0">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Estudiante</th>
+                @if (cursoId() === null) {
+                  <th scope="col">Curso</th>
+                }
+                <th scope="col">Inscrito</th>
+                <th scope="col">Progreso</th>
+                <th scope="col">Última actividad</th>
+                <th scope="col">Calificación</th>
+                <th scope="col">Estado</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (estudiante of datos.items; track (estudiante.idPersona + '-' + (estudiante.cursoId ?? ''))) {
+                <tr>
+                  <td>
+                    <div class="persona">
+                      <app-avatar [texto]="iniciales(estudiante.nombre)" [tamano]="40" />
+                      <strong>{{ estudiante.nombre }}</strong>
+                    </div>
+                  </td>
+                  @if (cursoId() === null) {
+                    <td>
+                      <span class="chip chip-curso">{{ estudiante.cursoTitulo ?? 'Curso' }}</span>
+                    </td>
+                  }
+                  <td class="texto-suave">{{ estudiante.inscritoEn | date:'dd/MM/yyyy' }}</td>
+                  <td>
+                    <div class="progreso">
+                      <app-barra-progreso [valor]="estudiante.progresoPct" [verde]="estudiante.estado === 'COMPLETADA'" />
+                      <strong>{{ estudiante.progresoPct }} %</strong>
+                    </div>
+                  </td>
+                  <td class="texto-suave">{{ estudiante.ultimaActividadEn ? (estudiante.ultimaActividadEn | date:'dd/MM/yyyy HH:mm') : 'Sin actividad' }}</td>
+                  <td>
+                    @if (estudiante.estrellas !== null) {
+                      <span class="calificacion"><app-estrellas [valor]="estudiante.estrellas" /></span>
+                    } @else {
+                      <span class="texto-suave">Sin reseña</span>
+                    }
+                  </td>
+                  <td>
+                    <span class="chip" [class.completado]="estudiante.estado === 'COMPLETADA'" [class.en-curso]="estudiante.estado !== 'COMPLETADA'">
+                      {{ estudiante.estado === 'COMPLETADA' ? 'Completado' : 'En curso' }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      @if (datos.totalPaginas > 1) {
+        <nav class="paginacion" aria-label="Páginas de estudiantes">
+          <button type="button" class="btn btn-contorno" [disabled]="datos.pagina <= 1" (click)="cargarPagina(datos.pagina - 1)">Anterior</button>
+          <span>Página {{ datos.pagina }} de {{ datos.totalPaginas }}</span>
+          <button type="button" class="btn btn-contorno" [disabled]="datos.pagina >= datos.totalPaginas" (click)="cargarPagina(datos.pagina + 1)">Siguiente</button>
+        </nav>
+      }
+      <p class="texto-suave nota">
+        {{ cursoId() === null ? 'Mostrando estudiantes de todos tus cursos.' : 'Solo se muestra el progreso de estudiantes inscritos en este curso.' }}
+      </p>
+    }
+  }
+</div>

@@ -1,0 +1,148 @@
+// Estilos compartidos por los formularios de Login, Registro y Recuperar contraseña.
+
+.encabezado {
+  margin-bottom: 24px;
+  h2 {
+    font-family: var(--fuente-display);
+    font-size: 28px;
+    line-height: 1.2;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+  p {
+    margin-top: 6px;
+    color: var(--gris-500);
+    font-size: 14px;
+  }
+}
+
+form,
+.resultado {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.fila-doble {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+}
+
+.bloque {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  opacity: 0.85;
+}
+
+// El texto del campo no pasa por debajo del botón mostrar/ocultar contraseña.
+.control-icono > .control:has(+ .accion-control) {
+  padding-right: 48px;
+}
+
+.olvido {
+  align-self: flex-end;
+  margin-top: -8px;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.pie {
+  margin-top: 22px;
+  text-align: center;
+  color: var(--gris-500);
+  font-size: 15px;
+  a {
+    margin-left: 6px;
+    font-weight: 600;
+  }
+}
+
+.pie-registro {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
+  color: var(--gris-500);
+  font-size: 15px;
+}
+
+.demo {
+  margin-top: 24px;
+  padding: 16px;
+  border: 1px dashed var(--azul-300);
+  border-radius: var(--radio-md);
+  background: var(--azul-050);
+
+  p {
+    font-size: 13px;
+    color: var(--gris-500);
+    margin: 4px 0 12px;
+  }
+  .botones {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  button {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 10px 6px;
+    border: 1px solid var(--azul-200);
+    border-radius: var(--radio);
+    background: var(--blanco);
+    font-weight: 600;
+    font-size: 14px;
+    color: var(--azul-700);
+    small {
+      font-weight: 400;
+      font-size: 12px;
+      color: var(--gris-500);
+    }
+    &:hover {
+      border-color: var(--azul-700);
+    }
+  }
+}
+
+@media (max-width: 900px) {
+  .encabezado {
+    margin-bottom: 28px;
+
+    h2 {
+      font-size: 30px;
+      line-height: 1.18;
+    }
+    p {
+      margin-top: 8px;
+      font-size: 15px;
+    }
+  }
+  form {
+    gap: 22px;
+  }
+  .control {
+    min-height: 48px;
+    border-radius: 10px;
+  }
+  .olvido {
+    margin-top: -6px;
+  }
+  .btn-primario.btn-lg {
+    min-height: 50px;
+    margin-top: 4px;
+    border-radius: 10px;
+  }
+  .pie-registro {
+    gap: 14px;
+    margin-top: 28px;
+  }
+  .fila-doble {
+    grid-template-columns: 1fr;
+  }
+}

@@ -1,0 +1,243 @@
+@use '../../../../shared/estilos/cursos';
+
+.ficha-curso {
+  gap: 20px;
+}
+
+.ficha-cabecera {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  h2 {
+    margin: 0;
+    font-family: var(--fuente-display);
+    font-size: 1.25rem;
+    color: var(--tinta);
+  }
+}
+
+.etiqueta-fila {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 2px;
+  flex-wrap: wrap;
+
+  .nombre-campo {
+    font-weight: 600;
+    color: var(--tinta);
+  }
+}
+
+.fila-titulos {
+  align-items: end;
+
+  // Etiqueta, insignia y contador compactos para que quepan en una sola línea en columnas de ~190 px.
+  .etiqueta-fila {
+    flex-wrap: nowrap;
+    gap: 4px;
+  }
+  .badge-etiqueta {
+    padding: 2px 5px;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .contador-campo {
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+}
+
+.requerido {
+  color: var(--negativo);
+}
+
+/* Etiquetas de campo en píldora pálida y minúscula de frase (§2.2). */
+.badge-etiqueta {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+
+  &.revision {
+    background: var(--pill-aviso-fondo);
+    color: var(--pill-aviso-tinta);
+  }
+
+  &.opcional {
+    background: var(--pill-neutro-fondo);
+    color: var(--pill-neutro-tinta);
+  }
+
+  &.especialidad {
+    background: var(--acento-suave);
+    color: var(--acento-tinta);
+  }
+}
+
+.enlace-accion {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  justify-self: start;
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: var(--acento);
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+
+  &:hover {
+    text-decoration: underline;
+  }
+}
+
+.form-especialidad-modal {
+  display: grid;
+  gap: 14px;
+
+  p {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.5;
+  }
+
+  textarea.control {
+    min-height: 96px;
+  }
+}
+
+.contador-campo {
+  margin-left: auto;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--tinta-3);
+
+  &.limite {
+    color: var(--negativo);
+    font-weight: 700;
+  }
+
+  &.cumplido {
+    color: var(--positivo);
+    font-weight: 700;
+  }
+}
+
+.control-descripcion {
+  min-height: 140px;
+  line-height: 1.55;
+}
+
+// Portada: una sola zona compacta; la vista previa 16:9 en vivo está en el panel de la derecha.
+.zona-portada {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  padding: 14px 16px;
+  border: 1px dashed var(--borde-fuerte);
+  border-radius: var(--radio-md);
+  background: var(--suelo);
+  color: var(--tinta-2);
+
+  p {
+    flex: 1 1 200px;
+    margin: 0;
+    font-size: 0.9rem;
+  }
+
+  .acciones-portada {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  label.btn {
+    cursor: pointer;
+  }
+}
+
+.lista-filas {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .control {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+.numero-fila {
+  flex: 0 0 24px;
+  color: var(--tinta-3);
+  font-weight: 600;
+  text-align: right;
+}
+
+.quitar-fila {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: var(--radio-sm);
+  background: none;
+  color: var(--tinta-3);
+  cursor: pointer;
+
+  &:hover,
+  &:focus-visible {
+    background: var(--pill-neg-fondo);
+    color: var(--negativo);
+  }
+}
+
+.acciones-modal-portada {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.acciones-formulario {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  margin-top: 4px;
+  padding-top: 16px;
+  border-top: 1px solid var(--borde);
+}
+
+@media (max-width: 800px) {
+  .ficha-curso .campos > .rejilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+// En pantallas estrechas el editor muestra su propia barra inferior fija con las mismas acciones.
+@media (max-width: 1024px) {
+  .acciones-formulario {
+    display: none;
+  }
+}
+
+@media (max-width: 760px) {
+  .ficha-curso.bloque {
+    padding: 14px 12px;
+  }
+}

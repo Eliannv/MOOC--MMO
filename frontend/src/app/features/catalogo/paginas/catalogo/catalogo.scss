@@ -1,0 +1,185 @@
+/* Cabecera sobre app-banda-cabecera; debajo, filtros en tarjeta fija a la izquierda y la rejilla de cursos a la derecha.
+   Las columnas usan minmax(0, 1fr) para que un nombre de categoría o un título largo nunca ensanchen la página (H1). */
+.titulo-banda {
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+
+.resumen-banda {
+  margin-top: 8px;
+  color: var(--cabecera-oscura-2);
+  font-size: 15px;
+  overflow-wrap: anywhere;
+}
+
+.catalogo {
+  display: grid;
+  grid-template-columns: 248px minmax(0, 1fr);
+  gap: 24px;
+  padding-top: 32px;
+  padding-bottom: 56px;
+}
+
+.lateral {
+  position: sticky;
+  top: 80px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  align-self: start;
+  min-width: 0;
+  padding: 20px;
+}
+
+.filtros-titulo {
+  font-family: var(--fuente);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.filtro-titulo {
+  margin: 4px 0 0;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.opciones {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 8px 0 12px;
+}
+
+.casilla {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+
+  input {
+    flex: none;
+    width: 18px;
+    height: 18px;
+    margin: 1px 0 0;
+    accent-color: var(--acento);
+  }
+}
+
+.resultados {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  min-width: 0;
+}
+
+.ordenar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  color: var(--cabecera-oscura-2);
+
+  select {
+    width: 190px;
+    min-height: 40px;
+  }
+}
+
+.chips-activos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* Tres columnas de tarjetas de curso (app-tarjeta-curso). */
+.lista-cursos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px 16px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    min-width: 0;
+  }
+}
+
+.mas {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 14px;
+  margin-top: 8px;
+}
+
+.vacio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 48px 16px;
+  border: 1px dashed var(--borde-control);
+  border-radius: var(--radio);
+  color: var(--tinta-2);
+  text-align: center;
+  lucide-icon {
+    color: var(--tinta-3);
+  }
+}
+
+.barra-movil {
+  display: flex;
+  gap: 10px;
+  min-width: 0;
+  select {
+    flex: 1;
+    min-width: 0;
+    min-height: 36px;
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+}
+
+.acciones-modal {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 8px;
+}
+
+@media (max-width: 1100px) {
+  .lista-cursos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 900px) {
+  .titulo-banda {
+    font-size: 26px;
+  }
+  .ordenar select {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+  .ordenar {
+    justify-content: space-between;
+  }
+  .catalogo {
+    grid-template-columns: minmax(0, 1fr);
+    padding-top: 16px;
+  }
+}
+
+@media (max-width: 600px) {
+  .lista-cursos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

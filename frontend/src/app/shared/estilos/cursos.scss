@@ -1,0 +1,235 @@
+:host {
+    display: block;
+    min-width: 0;
+}
+
+.pagina {
+    display: grid;
+    gap: 20px;
+    max-width: 1050px;
+    margin: 0 auto;
+}
+
+.cabecera,
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+}
+
+.cabecera {
+    justify-content: space-between;
+}
+
+.bloque {
+    padding: 22px;
+    display: grid;
+    gap: 16px;
+}
+
+.rejilla {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.campo {
+    display: grid;
+    gap: 6px;
+    align-content: start;
+}
+
+.campo label,
+label.campo {
+    font-weight: 600;
+}
+
+.campo small,
+small {
+    font-weight: 400;
+    color: var(--gris-500);
+}
+
+.campo .error-campo,
+.error-campo {
+    color: var(--negativo);
+}
+
+.control {
+    width: 100%;
+    box-sizing: border-box;
+}
+
+textarea.control {
+    min-height: 110px;
+    resize: vertical;
+}
+
+fieldset {
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-width: 0;
+}
+
+.campos {
+    display: grid;
+    gap: 16px;
+}
+
+fieldset:disabled {
+    opacity: 0.8;
+}
+
+.mensaje {
+    padding: 14px;
+    border-radius: 8px;
+    background: var(--azul-050);
+    overflow-wrap: anywhere;
+}
+
+.mensaje.error {
+    background: var(--pill-neg-fondo);
+    color: var(--pill-neg-tinta);
+    border: 1px solid var(--rojo-200);
+}
+
+.mensaje.exito {
+    background: var(--pill-pos-fondo);
+    color: var(--pill-pos-tinta);
+}
+
+/* Curso suspendido por la administración: aviso, no error del formulario. */
+.mensaje.advertencia {
+    background: var(--ambar-100);
+    color: var(--ambar-800);
+    border: 1px solid var(--ambar-600);
+}
+
+.lista {
+    display: grid;
+    gap: 14px;
+    padding: 0;
+    margin: 0;
+    list-style: none;
+}
+
+.fila {
+    display: grid;
+    gap: 10px;
+    padding: 16px;
+    border: 1px solid var(--gris-200);
+    border-radius: 8px;
+}
+
+.filtros {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* Filtro pulsado: el par pálido del acento, como .chip-filtro.activo (sin relleno saturado). */
+.filtros [aria-pressed='true'] {
+    border-color: var(--acento);
+    background: var(--acento);
+    color: var(--sobre-acento);
+}
+
+.modulo {
+    padding: 16px;
+    border: 1px solid var(--gris-200);
+    border-radius: 8px;
+}
+
+.modulo summary {
+    cursor: pointer;
+    font-weight: 700;
+}
+
+.modulo .lista {
+    margin: 14px 0;
+}
+
+.pdf {
+    display: grid;
+    gap: 8px;
+}
+
+// Columna única que no crece con el ancho mínimo de su contenido (evita desborde en móvil).
+.bloque,
+.campo,
+.campos,
+.fila,
+.pdf {
+    grid-template-columns: minmax(0, 1fr);
+}
+
+input[type='file'] {
+    width: 100%;
+    max-width: 100%;
+    font: inherit;
+    font-size: 14px;
+    color: var(--gris-500);
+}
+
+input[type='file']::file-selector-button {
+    margin-right: 12px;
+    padding: 8px 14px;
+    border: 1px solid var(--azul-600);
+    border-radius: var(--radio);
+    background: var(--blanco);
+    color: var(--azul-700);
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+input[type='file']:disabled::file-selector-button {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+progress {
+    max-width: 100%;
+    width: 300px;
+}
+
+.portada {
+    width: min(100%, 440px);
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 8px;
+}
+
+.multilinea {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+    scroll-margin-top: 90px;
+}
+
+:focus-visible {
+    outline: 3px solid var(--azul-600);
+    outline-offset: 3px;
+}
+
+@media (max-width: 650px) {
+    .rejilla {
+        grid-template-columns: 1fr;
+    }
+
+    .bloque {
+        padding: 16px;
+    }
+
+    .acciones>.btn {
+        flex: 1 1 auto;
+    }
+}

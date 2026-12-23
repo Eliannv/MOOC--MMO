@@ -1,0 +1,195 @@
+<div class="pagina editor-curso-pagina">
+  <a routerLink="/docente/cursos" class="enlace-volver">
+    <lucide-icon name="arrow-left" [size]="16" aria-hidden="true" />
+    Mis cursos
+  </a>
+
+  <header class="cabecera-editor">
+    <div class="titulo-editor">
+      <h1 class="titulo-pagina">{{ id() === 'nuevo' ? 'Crear nuevo curso' : 'Editar curso' }}</h1>
+      @if (curso(); as c) {
+        <app-estado-curso [estado]="c.estado" />
+      }
+    </div>
+
+    <button
+      type="button"
+      class="pildora-paso"
+      [disabled]="!curso()"
+      [attr.aria-label]="(pasoActual() === 1 ? 'Paso 1 de 2, datos del curso' : 'Paso 2 de 2, módulos y contenido') + (curso() ? '. Cambiar de paso' : '')"
+      (click)="cambiarPaso(pasoActual() === 1 ? 2 : 1)"
+    >
+      <span class="segmentos" aria-hidden="true">
+        <i class="activo"></i>
+        <i [class.activo]="pasoActual() === 2"></i>
+      </span>
+      {{ pasoActual() === 1 ? 'Paso 1 de 2 · Datos del curso' : 'Paso 2 de 2 · Módulos y contenido' }}
+    </button>
+  </header>
+
+  @if (carga.ocupada()) {
+    <app-esqueleto forma="filas" [cantidad]="6" etiqueta="Cargando editor…" />
+  } @else if (carga.error()) {
+    <div class="mensaje error" role="alert">
+      <p>{{ carga.error() }}</p>
+      <button type="button" class="btn btn-contorno" (click)="recargar()">
+        Reintentar
+      </button>
+    </div>
+  } @else {
+    @if (curso()?.suspension; as s) {
+      <div class="mensaje advertencia" role="note">
+        <strong>La administración suspendió este curso.</strong> No aparece en el catálogo, tus estudiantes no pueden
+        abrirlo (conservan su avance) y no admite cambios hasta que lo reactiven. Motivo: {{ s.motivo }}
+      </div>
+    } @else if (!editable()) {
+      <p class="mensaje aviso-bloqueo">Este curso no permite cambios en su estado actual.</p>
+    } @else if (curso()?.estado === 'PUBLICADO') {
+      <p class="mensaje aviso-publicado" role="note">
+        Este curso está publicado. Puedes seguir ampliándolo: lo que guardes llega a tus estudiantes al momento, sin volver a revisión.
+      </p>
+    }
+    @if (curso()?.motivoRechazo; as motivo) {
+      <div class="mensaje error motivo-rechazo" role="alert">
+        <strong>Motivo del rechazo:</strong> {{ motivo }}
+      </div>
+    }
+    @if (p.error()) {
+      <p class="mensaje error" role="alert">{{ p.error() }}</p>
+    }
+    @if (p.exito()) {
+      <p class="mensaje exito" role="status">{{ p.exito() }}</p>
+    }
+    @if (p.requiereRecarga()) {
+      <button type="button" class="btn btn-contorno" (click)="recargar()">
+        Actualizar curso
+      </button>
+    }
+
+    <div class="conmutador-vista" role="group" aria-label="Vista del editor">
+      <button type="button" [class.activo]="vistaMovil() === 'editar'" [attr.aria-pressed]="vistaMovil() === 'editar'" (click)="vistaMovil.set('editar')">
+        {{ pasoActual() === 1 ? 'Editar datos' : 'Editar temario' }}
+      </button>
+      <button type="button" [class.activo]="vistaMovil() === 'previa'" [attr.aria-pressed]="vistaMovil() === 'previa'" (click)="vistaMovil.set('previa')">
+        {{ pasoActual() === 1 ? 'Vista previa' : 'Vista previa y envío' }}
+        @if (pasoActual() === 1) {
+          <span class="en-vivo">En vivo</span>
+        }
+      </button>
+    </div>
+    @if (pasoActual() === 1 && vistaMovil() === 'editar') {
+      <p class="aviso-vista-previa">Toca «Vista previa» para ver cómo lo verán tus estudiantes.</p>
+    }
+
+    <div class="editor-cuerpo" [class.paso-2]="pasoActual() === 2">
+      <div class="editor-columna-contenido" [class.oculto-vista]="vistaMovil() === 'previa'">
+        <div [class.paso-oculto]="pasoActual() !== 1">
+          <app-formulario-ficha
+            [form]="form"
+            [curso]="curso()"
+            [categorias]="categorias()"
+            [especialidadDocente]="especialidadDocente()"
+            [editable]="editable()"
+            [deshabilitado]="bloqueado() || formularioContenido()"
+            [guardando]="p.ocupada()"
+            [errores]="p.campos()"
+            (guardar)="guardar()"
+            (cambio)="sucio.set(true)"
+            (portadaSubida)="guardarPortada()"
+            (continuar)="continuar()"
+          />
+        </div>
+
+        @if (curso(); as c) {
+          <div [class.paso-oculto]="pasoActual() !== 2">
+            @if (sucio()) {
+              <p class="mensaje" role="status">
+                Guarda los datos del curso antes de modificar su contenido o enviarlo a revisión.
+              </p>
+            }
+
+            <app-arbol-temario
+              [curso]="c"
+              [editable]="editable()"
+              [bloqueado]="p.ocupada() || sucio() || p.requiereRecarga()"
+              [guardarModuloFn]="guardarModuloFn"
+              [guardarLeccionFn]="guardarLeccionFn"
+              [eliminarContenidoFn]="eliminarContenidoFn"
+              [subirArchivoFn]="subirArchivoFn"
+              [descargarArchivoFn]="descargarArchivoFn"
+              [cargarCuestionarioFn]="cargarCuestionarioFn"
+              [guardarCuestionarioFn]="guardarCuestionarioFn"
+              (actualizado)="aplicar($event)"
+              (ocupado)="contenidoOcupado.set($event)"
+              (formularioAbierto)="formularioContenido.set($event)"
+              (recargar)="recargar()"
+              (volver)="cambiarPaso(1)"
+            />
+          </div>
+        } @else {
+          <p class="mensaje" [class.paso-oculto]="pasoActual() !== 2">
+            Crea el borrador para empezar a agregar módulos y lecciones.
+          </p>
+        }
+      </div>
+
+      <div class="editor-columna-previa" [class.oculto-vista]="vistaMovil() === 'editar'">
+        <app-previsualizacion-curso
+          [titulo]="previa().titulo"
+          [subtitulo]="previa().subtitulo"
+          [descripcion]="previa().descripcion"
+          [categoriaNombre]="previa().categoriaNombre"
+          [nivel]="previa().nivel"
+          [portadaUrl]="previa().portadaUrl"
+          [objetivos]="previa().objetivos"
+          [requisitos]="previa().requisitos"
+          [docenteNombre]="docenteNombre()"
+          [docenteFoto]="docenteFoto()"
+          [curso]="curso()"
+          [pestanaInicial]="pasoActual() === 1 ? 'publica' : 'clases'"
+        />
+        @if (pasoActual() === 2 && editable()) {
+          @if (curso(); as c) {
+            <app-panel-publicacion
+              [curso]="c"
+              [deshabilitado]="bloqueado() || sucio() || formularioContenido()"
+              (enviar)="enviar()"
+              (irAPaso)="cambiarPaso($event)"
+            />
+          }
+        }
+      </div>
+    </div>
+
+    @if (editable()) {
+      <div class="barra-inferior" role="toolbar" aria-label="Acciones del editor">
+        @if (pasoActual() === 1) {
+          <button type="button" class="btn btn-contorno" [disabled]="form.invalid || bloqueado() || formularioContenido()" (click)="guardar()">
+            {{ p.ocupada() ? 'Guardando…' : curso() ? 'Guardar cambios' : 'Guardar borrador' }}
+          </button>
+          <button type="button" class="btn btn-primario" [disabled]="form.invalid || bloqueado() || formularioContenido()" (click)="continuar()">
+            Continuar (Paso 2)
+            <lucide-icon name="arrow-right" [size]="16" aria-hidden="true" />
+          </button>
+        } @else {
+          <button type="button" class="btn btn-contorno" (click)="cambiarPaso(1)">
+            <lucide-icon name="arrow-left" [size]="16" aria-hidden="true" />
+            Datos
+          </button>
+          @if (curso(); as c) {
+            @if (c.estado !== 'PUBLICADO') {
+              <button
+                type="button"
+                class="btn btn-acento"
+                [disabled]="bloqueado() || sucio() || formularioContenido() || !c.validacion.completo"
+                (click)="enviar()"
+              >
+                Enviar a revisión
+              </button>
+            }
+          }
+        }
+      </div>
+    }
+  }
+</div>

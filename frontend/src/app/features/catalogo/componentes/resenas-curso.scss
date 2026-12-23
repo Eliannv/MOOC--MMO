@@ -1,0 +1,227 @@
+:host { display: block; }
+
+.resenas {
+  display: grid;
+  gap: 20px;
+  scroll-margin-top: 90px;
+  &:focus { outline: none; }
+  h2 { margin: 0; font-size: var(--fs-titulo-seccion); font-weight: 700; letter-spacing: -0.01em; }
+}
+
+.esqueletos { display: grid; gap: 12px; }
+.bloque-resumen { height: 120px; border-radius: var(--radio); }
+.bloque-item { height: 72px; border-radius: var(--radio); }
+
+.aviso-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: var(--radio);
+  background: var(--pill-neg-fondo);
+  color: var(--pill-neg-tinta);
+  p { margin: 0; }
+}
+
+.resumen {
+  display: grid;
+  grid-template-columns: minmax(150px, 200px) minmax(0, 1fr);
+  gap: 28px;
+  align-items: center;
+  padding: 20px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+}
+.nota {
+  display: grid;
+  justify-items: start;
+  gap: 6px;
+  app-estrellas { font-size: 20px; }
+}
+.numero { font-size: 40px; line-height: 1; font-weight: 700; color: var(--estrella-tinta); }
+.sin-nota { font-size: 18px; }
+
+.distribucion {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    display: grid;
+    grid-template-columns: 76px minmax(0, 1fr) 44px;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+  }
+  .etiqueta { font-weight: 500; color: var(--tinta-2); white-space: nowrap; }
+  .barra {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--elevado);
+    overflow: hidden;
+    span { display: block; height: 100%; background: var(--estrella); border-radius: 999px; }
+  }
+  .cantidad { text-align: right; }
+}
+
+.mi-resena {
+  padding: 18px 20px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--suelo);
+  form { display: grid; gap: 14px; }
+}
+.selector {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  legend { margin-bottom: 6px; font-weight: 600; }
+}
+.estrellas-input {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  label {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: var(--radio-sm);
+    color: var(--borde-control);
+    cursor: pointer;
+    transition: color var(--t-micro) var(--curva-salida), transform var(--t-pulsar) var(--curva-salida);
+    svg { width: 30px; height: 30px; fill: currentColor; }
+    &.activa { color: var(--estrella); }
+    &:active { transform: scale(0.9); }
+    &:has(input:focus-visible) { outline: 2px solid var(--foco); outline-offset: 1px; }
+  }
+  input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .nombre-nota { margin-left: 10px; font-size: 14px; }
+}
+.campo {
+  display: grid;
+  gap: 6px;
+  > span { font-weight: 600; }
+  textarea { resize: vertical; background: var(--superficie); }
+}
+.error { margin: 0; color: var(--negativo); }
+.acciones { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+
+.propia, .invitacion {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  > div:first-child { display: grid; gap: 4px; }
+  p { margin: 0; line-height: 1.5; }
+}
+.peligro { color: var(--negativo); }
+
+/* Dos columnas en escritorio, como en Udemy; cada reseña separada por una línea encima. */
+.lista {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  li {
+    display: grid;
+    grid-template-columns: 40px minmax(0, 1fr);
+    gap: 14px;
+    min-width: 0;
+    padding: 20px 0;
+    border-top: 1px solid var(--borde);
+  }
+}
+.cabecera-item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  time { font-size: 13px; }
+}
+.cabecera-item strong { overflow-wrap: anywhere; }
+.comentario { margin: 6px 0 0; line-height: 1.55; color: var(--tinta); overflow-wrap: anywhere; white-space: pre-line; }
+.editada { font-size: 12px; color: var(--tinta-3); }
+.respuesta-docente {
+  margin: 12px 0 0;
+  padding: 12px 14px;
+  border-radius: var(--radio);
+  background: var(--elevado);
+  strong { margin-right: 8px; font-size: 14px; }
+  time { font-size: 13px; }
+}
+.respuesta-propia { font-size: 14px; color: var(--tinta-2); }
+.hilo-respuestas {
+  margin: 10px 0 0;
+  padding: 0 0 0 12px;
+  border-left: 2px solid var(--borde);
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hilo-item {
+  display: block !important;
+  padding: 8px 12px !important;
+  border-top: 0 !important;
+  border-radius: var(--radio-sm);
+  background: var(--elevado);
+}
+.hilo-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  font-size: 13px;
+}
+.chip-docente {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--acento-suave);
+  color: var(--acento);
+  font-size: 11px;
+  font-weight: 700;
+}
+.btn-borrar-hilo {
+  margin-left: auto;
+  border: 0;
+  background: none;
+  color: var(--negativo);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  &:hover { text-decoration: underline; }
+}
+.acciones-hilo {
+  margin-top: 8px;
+}
+.form-hilo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+}
+.botones-hilo {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.texto-modal { margin: 0 0 20px; line-height: 1.55; }
+
+@media (max-width: 900px) {
+  .lista { grid-template-columns: minmax(0, 1fr); }
+}
+
+@media (max-width: 650px) {
+  .resumen { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .propia, .invitacion { flex-direction: column; align-items: flex-start; }
+}

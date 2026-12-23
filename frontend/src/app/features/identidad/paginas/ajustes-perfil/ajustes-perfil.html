@@ -1,0 +1,317 @@
+@if (marco() === 'pagina') {
+  <app-banda-cabecera>
+    <h1 class="titulo-banda">Mi perfil</h1>
+    <p class="subtitulo-banda">Gestiona tu información personal, contraseña y preferencias de cuenta.</p>
+  </app-banda-cabecera>
+}
+
+<div class="marco" [class.contenedor]="marco() === 'pagina'" [class.pagina]="marco() === 'pagina'">
+@if (marco() === 'panel') {
+  <h1 class="titulo">Mi perfil</h1>
+}
+
+<!-- Una sola página a dos columnas, como el perfil del estudiante: datos y contraseña a la izquierda; foto, vista
+     pública (docente) y cuenta a la derecha. -->
+<div class="perfil-rejilla">
+  <div class="principal">
+    <form class="tarjeta seccion-perfil" [formGroup]="form" (ngSubmit)="guardarPerfil()" novalidate aria-labelledby="t-datos">
+      <h2 id="t-datos">Datos personales</h2>
+      <div class="campos-dobles">
+          <div class="campo">
+            <label class="etiqueta" for="nombres">Nombres</label>
+            <input id="nombres" class="control" formControlName="nombres" autocomplete="given-name" [class.invalido]="invalido(form.controls.nombres)" />
+            @if (invalido(form.controls.nombres)) {
+              <span class="error-campo">Escribe tus nombres.</span>
+            }
+          </div>
+          <div class="campo">
+            <label class="etiqueta" for="apellidos">Apellidos</label>
+            <input id="apellidos" class="control" formControlName="apellidos" autocomplete="family-name" [class.invalido]="invalido(form.controls.apellidos)" />
+            @if (invalido(form.controls.apellidos)) {
+              <span class="error-campo">Escribe tus apellidos.</span>
+            }
+          </div>
+          <div class="campo">
+            <label class="etiqueta" for="pais">País</label>
+            <input id="pais" class="control" formControlName="pais" autocomplete="country-name" placeholder="Ej.: Ecuador" />
+          </div>
+          <div class="campo">
+            <label class="etiqueta" for="provincia">Provincia / Estado</label>
+            <input id="provincia" class="control" formControlName="provincia" autocomplete="address-level1" placeholder="Ej.: Pichincha" />
+          </div>
+          <div class="campo">
+            <label class="etiqueta" for="ciudad">Ciudad</label>
+            <input id="ciudad" class="control" formControlName="ciudad" autocomplete="address-level2" placeholder="Ej.: Quito" />
+          </div>
+          <div class="campo">
+            <label class="etiqueta" for="fechaNacimiento">
+              Fecha de nacimiento
+              @if (edadCalculada() !== null) {
+                <span class="chip-edad num">{{ edadCalculada() }} {{ edadCalculada() === 1 ? 'año' : 'años' }}</span>
+              }
+            </label>
+            <input id="fechaNacimiento" type="date" class="control" formControlName="fechaNacimiento" autocomplete="bday" />
+          </div>
+          <div class="campo campo-correo">
+            <label class="etiqueta" for="correo">Correo electrónico</label>
+            <div class="fila-correo">
+              <input id="correo" class="control" [value]="auth.usuario()?.correo" readonly />
+              <button type="button" class="btn btn-contorno btn-sm" (click)="abrirModalCorreo()">
+                <lucide-icon name="mail" [size]="16" aria-hidden="true" />
+                Cambiar correo
+              </button>
+            </div>
+            <span class="ayuda">Con este correo inicias sesión. Para cambiarlo te enviaremos un enlace de confirmación a tu nuevo correo.</span>
+          </div>
+          <div class="campo">
+            <label class="etiqueta" for="biografia">Biografía</label>
+            <textarea id="biografia" class="control" formControlName="biografia" maxlength="300" placeholder="Cuéntanos algo sobre ti"></textarea>
+            <span class="ayuda">
+              @if (auth.esDocente()) {
+                Aparece en el detalle de tus cursos. Cuenta tu experiencia y qué enseñas; sin enlaces.
+              } @else {
+                Opcional. Solo la ven tú y los administradores.
+              }
+              {{ valores().biografia?.length ?? 0 }}/300
+            </span>
+          </div>
+      </div>
+      <div class="pie">
+        <button type="submit" class="btn btn-primario btn-lg" [disabled]="form.pristine || guardandoPerfil()">
+          {{ guardandoPerfil() ? 'Guardando…' : 'Guardar' }}
+        </button>
+        @if (perfilMensaje()) {
+          <div class="aviso exito" role="status">
+            <lucide-icon name="circle-check" [size]="18" />
+            <span>{{ perfilMensaje() }}</span>
+          </div>
+        }
+        @if (perfilError()) {
+          <div class="aviso error" role="alert">
+            <lucide-icon name="circle-alert" [size]="18" />
+            <span>{{ perfilError() }}</span>
+          </div>
+        }
+      </div>
+    </form>
+
+    <form class="tarjeta seccion-perfil" [formGroup]="formContrasena" (ngSubmit)="cambiarContrasena()" novalidate aria-labelledby="t-contrasena">
+      <h2 id="t-contrasena">Contraseña</h2>
+      <div class="campo">
+        <label class="etiqueta" for="actual">Contraseña actual</label>
+        <input id="actual" class="control" [type]="verContrasenas() ? 'text' : 'password'" formControlName="actual" autocomplete="current-password" [class.invalido]="invalido(formContrasena.controls.actual)" />
+        @if (invalido(formContrasena.controls.actual)) {
+          <span class="error-campo" role="alert">{{ formContrasena.controls.actual.errors?.['servidor'] ?? 'Escribe tu contraseña actual.' }}</span>
+        }
+      </div>
+      <div class="campo">
+        <label class="etiqueta" for="nueva">Nueva contraseña</label>
+        <input id="nueva" class="control" [type]="verContrasenas() ? 'text' : 'password'" formControlName="nueva" autocomplete="new-password" [class.invalido]="invalido(formContrasena.controls.nueva)" />
+        @if (invalido(formContrasena.controls.nueva)) {
+          <span class="error-campo" role="alert">{{ mensajeContrasena(formContrasena.controls.nueva.errors) }}</span>
+        } @else {
+          <span class="ayuda">{{ ayudaContrasena }}</span>
+        }
+      </div>
+      <div class="campo">
+        <label class="etiqueta" for="confirmar">Repite la nueva contraseña</label>
+        <input
+          id="confirmar"
+          class="control"
+          [type]="verContrasenas() ? 'text' : 'password'"
+          formControlName="confirmar"
+          autocomplete="new-password"
+          [class.invalido]="formContrasena.hasError('distintas') && formContrasena.controls.confirmar.touched"
+        />
+        @if (formContrasena.hasError('distintas') && formContrasena.controls.confirmar.touched) {
+          <span class="error-campo">Las contraseñas no coinciden.</span>
+        }
+      </div>
+      <label class="casilla">
+        <input type="checkbox" [checked]="verContrasenas()" (change)="verContrasenas.set(!verContrasenas())" />
+        Mostrar contraseñas
+      </label>
+      <div class="pie">
+        <button type="submit" class="btn btn-primario btn-lg" [disabled]="guardandoContrasena()">
+          {{ guardandoContrasena() ? 'Guardando…' : 'Cambiar contraseña' }}
+        </button>
+        @if (contrasenaMensaje()) {
+          <div class="aviso exito" role="status">
+            <lucide-icon name="circle-check" [size]="18" />
+            <span>{{ contrasenaMensaje() }}</span>
+          </div>
+        }
+        @if (contrasenaError()) {
+          <div class="aviso error" role="alert">
+            <lucide-icon name="circle-alert" [size]="18" />
+            <span>{{ contrasenaError() }}</span>
+          </div>
+        }
+      </div>
+    </form>
+  </div>
+
+  <aside class="lateral">
+    <section class="tarjeta seccion-perfil foto" aria-labelledby="t-foto">
+      <h2 id="t-foto">Foto de perfil</h2>
+      <app-foto-perfil [tamano]="120" />
+    </section>
+
+    <section class="tarjeta seccion-perfil cuenta" aria-labelledby="t-roles">
+      <h2 id="t-roles">Tus roles</h2>
+      @if (activaDesde()) {
+        <p class="texto-suave">
+          Cuenta activa desde el <span class="num">{{ activaDesde() }}</span>.
+        </p>
+      }
+      <ul class="roles">
+        @for (r of roles(); track r.nombre) {
+          <li>
+            <lucide-icon name="circle-check" [size]="20" />
+            <div>
+              <strong>{{ r.nombre }}</strong>
+              <span class="texto-suave">{{ r.descripcion }}</span>
+            </div>
+          </li>
+        }
+      </ul>
+    </section>
+
+    @if (auth.esDocente()) {
+      <section class="tarjeta seccion-perfil vista-docente" aria-labelledby="t-vista">
+        <h2 id="t-vista">Así te ven tus estudiantes</h2>
+        <div class="fila">
+          <app-avatar [texto]="auth.iniciales()" [imagen]="auth.usuario()?.fotoUrl" [tamano]="48" />
+          <div>
+            <strong>{{ valores().nombres }} {{ valores().apellidos }}</strong>
+            <small>Docente en MOOC - MMO</small>
+          </div>
+        </div>
+        @if (valoracion(); as v) {
+          <p class="valoracion-docente">
+            @if (v.promedio !== null) {
+              <app-estrellas [valor]="v.promedio" />
+              <strong class="num">{{ v.promedio | number:'1.1-1' }}</strong>
+              <span>Valoración como docente · <span class="num">{{ v.total }}</span> {{ v.total === 1 ? 'reseña' : 'reseñas' }} en tus cursos publicados</span>
+            } @else {
+              <span>Todavía no tienes reseñas en tus cursos publicados.</span>
+            }
+          </p>
+        }
+        <p>{{ valores().biografia || 'Aún no escribes tu biografía.' }}</p>
+      </section>
+    } @else {
+      <section class="tarjeta seccion-perfil ensenar" aria-labelledby="t-ensenar" aria-live="polite">
+        <h2 id="t-ensenar">¿Quieres enseñar?</h2>
+        @if (miSolicitud()?.estado === 'PENDIENTE') {
+          <span class="estado-solicitud pendiente"><lucide-icon name="clock" [size]="16" /> En revisión</span>
+          <p>
+            Enviaste tu solicitud el <span class="num">{{ fechaCorta(miSolicitud()!.enviadaEn) }}</span> ({{ miSolicitud()!.especialidad }}).
+            Un administrador la revisará y verás el resultado aquí.
+          </p>
+        } @else {
+          @if (miSolicitud()?.estado === 'RECHAZADA') {
+            <span class="estado-solicitud rechazada"><lucide-icon name="circle-x" [size]="16" /> No fue aprobada</span>
+            @if (miSolicitud()!.observacion) {
+              <blockquote class="observacion">{{ miSolicitud()!.observacion }}</blockquote>
+            }
+            <p>Puedes enviar una nueva solicitud con más detalles.</p>
+          } @else if (miSolicitud()?.estado === 'REVOCADA' && miSolicitud()!.revocacion; as revocacion) {
+            <span class="estado-solicitud rechazada"><lucide-icon name="circle-x" [size]="16" /> Tu rol de docente fue retirado</span>
+            <blockquote class="observacion">{{ revocacion.motivo }}</blockquote>
+            <p>Desde el <span class="num">{{ fechaCorta(revocacion.revocadaEn) }}</span> ya no puedes editar tus cursos. Si quieres, envía una nueva solicitud.</p>
+          } @else {
+            <p>Solicita el rol de Docente para crear y publicar tus propios cursos. Conservarás tus cursos e inscripciones como estudiante.</p>
+          }
+          <button type="button" class="btn btn-primario btn-bloque" (click)="solicitudes.abrirModal()">
+            {{ miSolicitud() ? 'Enviar una nueva solicitud' : 'Solicitar ser docente' }} <lucide-icon name="arrow-right" [size]="18" />
+          </button>
+        }
+      </section>
+    }
+
+    <section class="tarjeta seccion-perfil sesion-salida" aria-labelledby="t-sesion">
+      <div class="bloque">
+        <h2 id="t-sesion">Sesión</h2>
+        <p class="texto-suave">Cierra tu sesión actual en este dispositivo de forma segura.</p>
+        <button
+          type="button"
+          class="btn btn-cerrar-sesion"
+          [disabled]="cerrandoSesion()"
+          (click)="cerrarSesion()"
+        >
+          <lucide-icon name="log-out" [size]="18" aria-hidden="true" />
+          {{ cerrandoSesion() ? 'Cerrando sesión…' : 'Cerrar sesión' }}
+        </button>
+      </div>
+    </section>
+  </aside>
+</div>
+</div>
+
+@if (modalCorreoAbierto()) {
+  <app-modal titulo="Cambiar correo electrónico" icono="mail" [ancho]="480" (cerrar)="cerrarModalCorreo()">
+    <form class="form-solicitud" [formGroup]="formCorreo" (ngSubmit)="solicitarCambioCorreo()" novalidate>
+      <p class="texto-suave intro">
+        Enviaremos un enlace de confirmación a tu nuevo correo electrónico. Tu correo actual (<strong>{{ auth.usuario()?.correo }}</strong>) seguirá activo hasta que confirmes el enlace.
+      </p>
+      <div class="campo">
+        <label class="etiqueta" for="nuevo-correo">Nuevo correo electrónico</label>
+        <input
+          id="nuevo-correo"
+          type="email"
+          class="control"
+          formControlName="nuevoCorreo"
+          autocomplete="email"
+          placeholder="nuevo.correo@ejemplo.com"
+          [class.invalido]="invalido(formCorreo.controls.nuevoCorreo)"
+        />
+        @if (invalido(formCorreo.controls.nuevoCorreo)) {
+          <span class="error-campo" role="alert">
+            {{ formCorreo.controls.nuevoCorreo.errors?.['servidor'] ?? 'Escribe un correo electrónico válido.' }}
+          </span>
+        }
+      </div>
+      <div class="campo">
+        <label class="etiqueta" for="contrasena-correo">Tu contraseña actual</label>
+        <input
+          id="contrasena-correo"
+          type="password"
+          class="control"
+          formControlName="contrasenaActual"
+          autocomplete="current-password"
+          [class.invalido]="invalido(formCorreo.controls.contrasenaActual)"
+        />
+        @if (invalido(formCorreo.controls.contrasenaActual)) {
+          <span class="error-campo" role="alert">
+            {{ formCorreo.controls.contrasenaActual.errors?.['servidor'] ?? 'Escribe tu contraseña actual para confirmar tu identidad.' }}
+          </span>
+        }
+      </div>
+      @if (correoMensaje()) {
+        <div class="aviso exito" role="status">
+          <lucide-icon name="circle-check" [size]="18" />
+          <span>{{ correoMensaje() }}</span>
+        </div>
+      }
+      @if (correoError()) {
+        <div class="aviso error" role="alert">
+          <lucide-icon name="circle-alert" [size]="18" />
+          <span>{{ correoError() }}</span>
+        </div>
+      }
+      <div class="acciones-modal">
+        <button type="button" class="btn btn-suave" [disabled]="enviandoCorreo()" (click)="cerrarModalCorreo()">
+          {{ correoMensaje() ? 'Cerrar' : 'Cancelar' }}
+        </button>
+        @if (!correoMensaje()) {
+          <button type="submit" class="btn btn-primario" [disabled]="enviandoCorreo()">
+            {{ enviandoCorreo() ? 'Enviando enlace…' : 'Enviar enlace de confirmación' }}
+          </button>
+        }
+      </div>
+    </form>
+  </app-modal>
+}
+
+<app-modal-solicitud-docente />

@@ -1,0 +1,262 @@
+/* ---------------------------------------------------------------- página */
+.pagina {
+  display: flex;
+  flex-direction: column;
+  gap: 48px;
+  padding-top: 40px;
+  padding-bottom: 56px;
+}
+
+/* Cabecera sobre app-banda-cabecera: texto claro, el anillo del avatar y la píldora translúcida con las cifras. */
+.saludo {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+
+  app-avatar {
+    border-radius: 50%;
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--sobre-acento) 40%, transparent);
+  }
+  h1 {
+    font-size: 30px;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .enlaces-saludo {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px 20px;
+    margin-top: 6px;
+  }
+}
+
+.enlace-banda {
+  color: var(--sobre-acento);
+  font-size: 15px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.resumen-banda {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  padding: 10px 18px;
+  border: 1px solid color-mix(in srgb, var(--sobre-acento) 28%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--sobre-acento) 14%, transparent);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+/* Sin min-width: 0 el texto no puede encogerse junto al avatar y un nombre largo ensancha la página (403px a 390). */
+.saludo-texto {
+  flex: 1;
+  min-width: 0;
+}
+
+.grid-cursos {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 24px 16px;
+}
+
+.cabecera-aparte {
+  margin-top: 16px;
+}
+
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+
+.cabecera-seccion {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+
+  > * {
+    min-width: 0;
+  }
+  .enlace {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+}
+
+.subtitulo-seccion {
+  margin-top: 4px;
+  font-size: 20px;
+  font-weight: 700;
+
+  a {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+}
+
+/* ---------------------------------------------------------------- continuar
+   La tarjeta es la del catálogo (app-tarjeta-curso); aquí solo el avance que va debajo. */
+.avance {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 6px;
+}
+
+.avance-texto {
+  font-size: 13px;
+  color: var(--tinta-3);
+}
+
+.vacio {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+
+  lucide-icon {
+    color: var(--tinta-3);
+  }
+  h2 {
+    font-size: 18px;
+  }
+  div {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- categorías
+   Enlaces limpios: ícono neutro, nombre y flecha; sin el cuadrado de color. */
+.temas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+
+.tema {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  min-height: 56px;
+  padding: 0 16px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  color: var(--tinta);
+  transition:
+    border-color var(--t-micro) var(--curva-salida),
+    background-color var(--t-micro) var(--curva-salida),
+    transform var(--t-pulsar) var(--curva-salida);
+
+  .tema-icono {
+    flex: none;
+    color: var(--secundario);
+  }
+  .tema-nombre {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .tema-flecha {
+    flex: none;
+    color: var(--tinta-3);
+  }
+  &:hover {
+    border-color: var(--borde-control);
+    background: var(--activo);
+  }
+  &:active {
+    transform: scale(0.99);
+  }
+}
+
+.como-funciona {
+  scroll-margin-top: calc(var(--alto-header) + 16px);
+}
+
+.pasos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 32px;
+  margin: 0;
+  padding: 20px 0 0;
+  border-top: 1px solid var(--borde);
+  list-style: none;
+
+  li {
+    font-size: 16px;
+    line-height: 1.6;
+    color: var(--tinta-2);
+  }
+  strong {
+    color: var(--tinta);
+    font-weight: 700;
+  }
+}
+
+@media (max-width: 900px) {
+  .pasos {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .pagina {
+    gap: 36px;
+    padding-top: 24px;
+  }
+  .saludo {
+    gap: 14px;
+    h1 {
+      font-size: 24px;
+    }
+  }
+  .cabecera-seccion {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .subtitulo-seccion {
+    font-size: 18px;
+  }
+  .vacio {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .temas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .tema {
+    padding: 0 12px;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .grid-cursos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .grid-cursos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 540px) {
+  .temas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

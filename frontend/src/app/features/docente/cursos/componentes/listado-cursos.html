@@ -1,0 +1,178 @@
+<div class="pagina listado-cursos-pagina">
+  <header class="cabecera cabecera-listado">
+    <div>
+      <h1 class="titulo-pagina">
+        {{ admin() ? 'Revisión de cursos' : 'Mis cursos' }}
+      </h1>
+
+      <p class="subtitulo">
+        {{
+          admin()
+            ? 'Decide los cursos pendientes y supervisa el resto del catálogo: publicados, suspendidos, rechazados y borradores.'
+            : 'Prepara tu curso y envíalo a revisión. Una vez publicado puedes seguir ampliándolo sin una nueva revisión.'
+        }}
+      </p>
+    </div>
+
+    <div class="acciones">
+      <button type="button" class="btn btn-contorno" [disabled]="p.ocupada()" (click)="cargar()">
+        Actualizar
+      </button>
+      @if (!admin()) {
+        <a class="btn btn-acento" routerLink="/docente/cursos/nuevo/editar">
+          Nuevo curso
+        </a>
+      }
+    </div>
+  </header>
+
+  <!-- Revisión de cursos proyecta aquí sus pestañas por estado. -->
+  <ng-content select="[pestanas-admin]" />
+
+  @if (admin()) {
+    <div class="filtros-admin" role="search" aria-label="Filtrar cursos">
+      <label class="campo-filtro buscar">
+        <span>Buscar</span>
+        <input class="control" type="search" placeholder="Título del curso o nombre del docente"
+          [value]="busquedaAdmin()" (input)="busquedaAdmin.set($any($event.target).value)" />
+      </label>
+      <div class="campo-filtro">
+        <app-buscador-curso idCampo="categoria-revision" etiqueta="Categoría" [mostrarEtiqueta]="true"
+          [nombre]="{ singular: 'categoría', plural: 'categorías' }" [listarAlEnfocar]="false"
+          [cursos]="opcionesCategoriaAdmin()" [cursoId]="idCategoriaAdmin()" textoTodos="Todas las categorías"
+          placeholder="Buscar categoría…" (seleccion)="elegirCategoriaAdmin($event)" />
+      </div>
+      @if (busquedaAdmin() || categoriaAdmin()) {
+        <button type="button" class="btn btn-texto btn-sm" (click)="busquedaAdmin.set(''); categoriaAdmin.set('')">Limpiar filtros</button>
+      }
+    </div>
+  }
+
+  @if (!admin()) {
+    <div class="barra-filtros-cursos">
+      <div class="buscador-mis-cursos">
+        <app-buscador-curso
+          etiqueta="Buscar en mis cursos"
+          placeholder="Buscar curso por título…"
+          [cursos]="cursos()"
+          [cursoId]="filtroCursoId()"
+          [permitirTodos]="false"
+          textoTodos="Todos mis cursos"
+          (seleccion)="alSeleccionarCurso($event)"
+          (terminoCambio)="alCambiarTermino($event)"
+        />
+      </div>
+
+      <div class="buscador-mis-cursos">
+        <app-buscador-curso idCampo="categoria-mis-cursos" etiqueta="Categoría"
+          [nombre]="{ singular: 'categoría', plural: 'categorías' }" [listarAlEnfocar]="false"
+          [cursos]="opcionesCategoriaAdmin()" [cursoId]="idCategoriaAdmin()" textoTodos="Todas las categorías"
+          placeholder="Buscar categoría…" (seleccion)="elegirCategoriaAdmin($event)" />
+      </div>
+
+      <div class="filtros" role="group" aria-label="Filtrar cursos por estado">
+        @for (f of filtros; track f.valor) {
+          <button
+            type="button"
+            class="chip-filtro"
+            [class.activo]="filtro() === f.valor"
+            [attr.aria-pressed]="filtro() === f.valor"
+            (click)="filtro.set(f.valor)"
+          >
+            {{ f.texto }}
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  @if (p.ocupada()) {
+    <app-esqueleto forma="tarjetas" [cantidad]="4" etiqueta="Cargando cursos…" />
+  } @else if (p.error()) {
+    <div class="mensaje error" role="alert">
+      <p>{{ p.error() }}</p>
+      <button type="button" class="btn btn-contorno" (click)="cargar()">Reintentar</button>
+    </div>
+  } @else {
+    <ul class="lista lista-cursos">
+      @for (c of visibles(); track c.id) {
+        <li class="tarjeta fila-curso">
+          <!-- La portada identifica el curso de un vistazo; si falta o no carga, se muestra su inicial. -->
+          <div class="portada-curso" aria-hidden="true">
+            @if (c.portadaUrl && !portadaFallida(c.id)) {
+              <img [src]="c.portadaUrl" alt="" width="320" height="180" loading="lazy" (error)="marcarPortadaFallida(c.id)" />
+            } @else {
+              <span class="portada-inicial">{{ inicial(c.titulo) }}</span>
+            }
+          </div>
+
+          <div class="cabecera cabecera-curso">
+            <div class="info-curso">
+              <h2 class="titulo-curso">{{ c.titulo }}</h2>
+              <p class="meta-curso">
+                <span class="num">{{ c.modulos }} {{ c.modulos === 1 ? 'módulo' : 'módulos' }}</span>
+                @if (c.estudiantes !== undefined) {
+                  <span class="num">{{ c.estudiantes }} {{ c.estudiantes === 1 ? 'estudiante' : 'estudiantes' }}</span>
+                }
+                @if (c.calificacion; as cal) {
+                  @if (cal.promedio !== null) {
+                    <span class="valoracion num">
+                      <strong>{{ cal.promedio | number:'1.1-1' }}</strong>
+                      <app-estrellas [valor]="cal.promedio" />
+                      ({{ cal.total }} {{ cal.total === 1 ? 'reseña' : 'reseñas' }})
+                    </span>
+                  } @else {
+                    <span class="sin-valoracion">Sin reseñas</span>
+                  }
+                }
+                @if (admin()) {
+                  <span>Docente: <strong>{{ c.docente }}</strong></span>
+                  @if (c.inscritos !== undefined) {
+                    <span class="num">{{ c.inscritos }} {{ c.inscritos === 1 ? 'inscrito' : 'inscritos' }}</span>
+                  }
+                }
+              </p>
+            </div>
+            <app-estado-curso [estado]="c.estado" />
+          </div>
+
+          <p class="estado-descripcion">
+            {{ descripcionEstado(c.estado) }}
+          </p>
+
+          @if (c.suspension; as s) {
+            <p class="mensaje advertencia">
+              <strong>Motivo de la suspensión:</strong> {{ s.motivo }}
+            </p>
+          }
+
+          @if (c.estado === 'RECHAZADO' && c.motivoRechazo) {
+            <p class="mensaje error">
+              <strong>Motivo del rechazo:</strong> {{ c.motivoRechazo }}
+            </p>
+          }
+
+          <div class="acciones acciones-tarjeta">
+            <a
+              class="btn btn-contorno"
+              [routerLink]="
+                admin()
+                  ? ['/admin/revision', c.id]
+                  : ['/docente/cursos', c.id, 'editar']
+              "
+            >
+              {{ etiquetaAccion(c) }}
+            </a>
+            @if (c.estado === 'PUBLICADO') {
+              <a class="btn btn-texto" [routerLink]="['/cursos', c.id]">
+                Ver en el catálogo
+              </a>
+            }
+          </div>
+        </li>
+      } @empty {
+        <li class="mensaje">{{ textoVacio() }}</li>
+      }
+    </ul>
+  }
+</div>

@@ -1,0 +1,60 @@
+<aside class="panel-preparacion" aria-label="Estado del curso">
+  <div class="panel-cabecera">
+    <div>
+      <h2>{{ publicado() ? 'Curso publicado' : 'Estado del curso' }}</h2>
+      <span class="estado">
+        {{ publicado() ? 'Visible en el catálogo' : curso().validacion.completo ? 'Listo para enviar a revisión' : 'Completa los pendientes para enviar' }}
+      </span>
+    </div>
+    @if (publicado()) {
+      <span class="conteo listo">En el catálogo</span>
+    } @else {
+      <span class="conteo" [class.listo]="curso().validacion.completo">
+        {{ curso().validacion.completo ? 'Listo' : problemas().length + ' pendientes' }}
+      </span>
+    }
+  </div>
+
+  <div class="resumen-cifras" role="group" aria-label="Contenido creado">
+    <span><strong>{{ curso().modulos.length }}</strong> módulos</span>
+    <span><strong>{{ totalVideos() }}</strong> vídeos</span>
+    <span><strong>{{ totalPdf() }}</strong> PDF</span>
+    <span><strong>{{ totalEvaluaciones() }}</strong> evaluaciones</span>
+  </div>
+
+  @if (publicado()) {
+    <p class="texto-estado">
+      Lo que guardes se publica al momento para tus estudiantes. No necesita una nueva revisión.
+    </p>
+  }
+
+  <ul class="lista-revision">
+    @for (g of grupos(); track g.etiqueta) {
+      <li>
+        @if (g.pendientes.length === 0) {
+          <p class="punto ok"><lucide-icon name="circle-check" [size]="18" aria-hidden="true" /> {{ g.etiqueta }}</p>
+        } @else {
+          @for (problema of g.pendientes; track $index) {
+            <button type="button" class="punto pendiente" (click)="irAPaso.emit(pasoDe(problema))">
+              <lucide-icon name="circle-alert" [size]="18" aria-hidden="true" />
+              <span>{{ problema.mensaje }}</span>
+              <span class="flecha" aria-hidden="true">→</span>
+            </button>
+          }
+        }
+      </li>
+    }
+  </ul>
+
+  @if (publicado()) {
+    <a class="btn btn-contorno boton-enviar" [routerLink]="['/cursos', curso().id]">Ver en el catálogo</a>
+  } @else {
+    <button type="button" class="btn btn-acento boton-enviar enviar-revision"
+      [disabled]="deshabilitado() || !curso().validacion.completo" (click)="enviar.emit()">
+      Enviar a revisión
+    </button>
+    @if (deshabilitado() && curso().validacion.completo) {
+      <small class="ayuda-panel">Guarda o termina de editar el contenido para continuar.</small>
+    }
+  }
+</aside>

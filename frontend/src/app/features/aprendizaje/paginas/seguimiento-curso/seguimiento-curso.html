@@ -1,0 +1,315 @@
+@if (cargando()) {
+<app-esqueleto forma="leccion" [cantidad]="8" etiqueta="Cargando la lección…" />
+} @else if (error()) {
+<div class="contenedor pagina">
+  <section class="estado-carga" role="alert">
+    <h1>No se pudo cargar la lección</h1>
+    <p>{{ error() }}</p>
+    <button type="button" class="btn btn-contorno" (click)="reintentar()">Reintentar</button>
+  </section>
+</div>
+} @else if (detalle() && todas().length === 0) {
+<div class="contenedor pagina"><section class="estado-carga"><h1>Aún no tienes lecciones asignadas</h1><a routerLink="/mi-aprendizaje" class="btn btn-contorno">Volver a Mi aprendizaje</a></section></div>
+} @else if (noDisponible() || !leccion() || !detalle()) {
+<div class="contenedor pagina">
+  <section class="estado-carga">
+    <h1>Lección no disponible</h1>
+    <p>Comprueba que estás inscrito en este curso y que la lección sigue publicada.</p>
+    <a routerLink="/mi-aprendizaje" class="btn btn-contorno">Volver a Mi aprendizaje</a>
+  </section>
+</div>
+} @else if (detalle(); as d) {
+@if (leccion(); as l) {
+<!-- Aula a todo el ancho: contenido a la izquierda y temario fijo a la derecha -->
+<div class="aula" [class.sidebar-colapsado]="!sidebarAbierto()">
+  <app-barra-aula class="barra-aula" [cursoId]="d.curso.id" [titulo]="d.curso.titulo"
+    [progresoPct]="d.inscripcion.progresoPct" [completadas]="d.leccionesCompletadas" [total]="d.totalLecciones" />
+  <div class="aula-principal">
+    <div class="escenario" [class.escenario-documento]="l.tipo !== 'VIDEO'"
+      [class.escenario-evaluacion]="l.tipo === 'EVALUACION'">
+      @if (!sidebarAbierto()) {
+      <button type="button" class="btn-abrir-sidebar-flotante" (click)="alternarSidebar()"
+        aria-label="Mostrar contenido del curso" title="Mostrar contenido del curso">
+        <lucide-icon name="menu" [size]="16" aria-hidden="true" />
+        <span>Contenido del curso</span>
+      </button>
+      }
+      <div class="escenario-interior">
+        @if (anterior(); as a) {
+        <a class="nav-video nav-video-prev" [routerLink]="ruta(a)"
+          [attr.aria-label]="'Ir a la lección anterior: ' + a.titulo" [title]="'Anterior: ' + a.titulo">
+          <lucide-icon name="chevron-left" [size]="26" aria-hidden="true" />
+        </a>
+        }
+        @if (siguiente(); as s) {
+        <a class="nav-video nav-video-next" [routerLink]="ruta(s)"
+          [attr.aria-label]="'Ir a la lección siguiente: ' + s.titulo" [title]="'Siguiente: ' + s.titulo">
+          <lucide-icon name="chevron-right" [size]="26" aria-hidden="true" />
+        </a>
+        }
+
+        @if (l.tipo === 'VIDEO') {
+        @if (l.grabacionId; as idGrabacion) {
+          <app-reproductor-privado [leccionId]="l.id" [grabacionId]="idGrabacion" [titulo]="l.titulo" [posicionGuardada]="l.progreso.segundosVistos"
+            (posicion)="registrarPosicion($event)" (terminado)="alTerminarVideo($event)" />
+        } @else if (videoDisponible() && l.youtubeVideoId; as videoId) {
+        <app-reproductor-youtube [videoId]="videoId" [leccionId]="l.id" [titulo]="l.titulo" [oscuro]="true"
+          [posicionGuardada]="posicionVideo(l)" [observarPosicion]="true"
+          (posicion)="registrarPosicion($event)" (terminado)="alTerminarVideo($event)" />
+        } @else {
+        <div class="contenido-pendiente" role="status">
+          <lucide-icon name="video" [size]="30" aria-hidden="true" />
+          <strong>El vídeo aún no está disponible</strong>
+          <p>Pide al docente que revise el enlace de YouTube de esta lección.</p>
+        </div>
+        }
+        } @else if (l.tipo === 'EVALUACION') {
+        @if (l.evaluacionId; as evaluacionId) {
+        <app-evaluacion-estudiante [evaluacionId]="evaluacionId"
+          [siguienteRuta]="siguiente() ? ruta(siguiente()!) : null"
+          (calificada)="aplicarIntento($event)" />
+        }
+        } @else {
+        <div class="visor">
+          @if (cargandoPdf()) {
+          <p class="mensaje-visor" role="status">Cargando el PDF autorizado…</p>
+          } @else if (errorPdf()) {
+          <div class="mensaje-visor" role="alert">
+            <p>{{ errorPdf() }}</p>
+            <button type="button" class="btn btn-contorno" (click)="reintentarPdf()">Reintentar</button>
+          </div>
+          } @else if (pdfSeguro(); as seguro) {
+          <div class="barra-visor">
+            <lucide-icon name="file-text" [size]="20" aria-hidden="true" />
+            <span class="archivo">Documento de la lección</span>
+            @if (pdfUrl(); as url) {
+            <a class="btn btn-suave btn-sm" [href]="url" [download]="'leccion-' + l.id + '.pdf'">
+              Descargar PDF
+            </a>
+            }
+          </div>
+          <iframe [src]="seguro" [title]="'PDF: ' + l.titulo" class="pdf-marco"></iframe>
+          } @else {
+          <p class="mensaje-visor">Esta lección no tiene PDF disponible.</p>
+          }
+        </div>
+        }
+      </div>
+    </div>
+
+    <div class="aula-cuerpo">
+      <div class="migas-contenedor">
+        <nav class="migas" aria-label="Ruta">
+          <a routerLink="/mi-aprendizaje">Mi aprendizaje</a>
+          <lucide-icon name="chevron-right" [size]="16" aria-hidden="true" />
+          <a [routerLink]="['/cursos', d.curso.id]">{{ d.curso.titulo }}</a>
+          <lucide-icon name="chevron-right" [size]="16" aria-hidden="true" />
+          <span>Módulo {{ modulo()?.orden }}</span>
+          <lucide-icon name="chevron-right" [size]="16" aria-hidden="true" />
+          <span aria-current="page">Lección {{ posicionEnModulo() }}</span>
+        </nav>
+        @if (!sidebarAbierto()) {
+        <button type="button" class="btn btn-contorno btn-sm" (click)="alternarSidebar()"
+          aria-label="Mostrar contenido del curso" title="Mostrar contenido del curso">
+          <lucide-icon name="menu" [size]="15" aria-hidden="true" />
+          <span>Temario</span>
+        </button>
+        }
+      </div>
+
+      <div class="titulo-leccion">
+        <div>
+          <h1>{{ l.titulo }}</h1>
+          <span class="texto-suave">Por {{ d.curso.docente }} · {{ d.curso.categoria.nombre }}</span>
+        </div>
+        <div class="acciones-aula">
+          <button type="button" class="btn btn-contorno btn-sm" (click)="modalCompartirAbierto.set(true)">
+            <lucide-icon name="share-2" [size]="15" aria-hidden="true" />
+            <span>Compartir</span>
+          </button>
+          <button type="button" class="btn btn-contorno btn-sm" (click)="abrirModalReporte()">
+            <lucide-icon name="flag" [size]="15" aria-hidden="true" />
+            <span>Reportar curso</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Pestañas bajo el visor. «Descripción general» es la de por defecto; «Materiales» reúne los recursos y el PDF de
+           la lección; «Reseñas» monta las reseñas solo al abrirla. -->
+      <div class="pestanas-linea" role="tablist" aria-label="Información del curso" (keydown)="teclasPestanas($event)">
+        @for (p of pestanas; track p.id) {
+        <button type="button" role="tab" [id]="'tab-' + p.id" aria-controls="panel-aula"
+          [attr.aria-selected]="pestana() === p.id" [tabindex]="pestana() === p.id ? 0 : -1"
+          (click)="elegirPestana(p.id)">{{ p.texto }}</button>
+        }
+      </div>
+
+      <div class="panel-aula" role="tabpanel" id="panel-aula"
+        [attr.aria-labelledby]="'tab-' + pestana()">
+        @if (pestana() === 'descripcion') {
+          <section class="descripcion-general" aria-label="Descripción general de la lección">
+            <h2 class="seccion-titulo">Sobre este curso</h2>
+            @if (d.curso.subtitulo) { <p class="subtitulo-curso">{{ d.curso.subtitulo }}</p> }
+            <dl class="datos-curso">
+              <div>
+                <dt>Docente</dt>
+                <dd [title]="d.curso.docente">{{ d.curso.docente }}</dd>
+              </div>
+              <div>
+                <dt>Nivel</dt>
+                <dd>{{ nivelTexto(d.curso.nivel) }}</dd>
+              </div>
+              <div>
+                <dt>Categoría</dt>
+                <dd [title]="d.curso.categoria.nombre">{{ d.curso.categoria.nombre }}</dd>
+              </div>
+              <div>
+                <dt>Contenido</dt>
+                <dd class="num">{{ d.totalLecciones }} lecciones · {{ d.modulos.length }} módulos</dd>
+              </div>
+            </dl>
+          </section>
+        } @else if (pestana() === 'materiales') {
+          <section class="materiales" aria-label="Materiales de la lección">
+            @if (l.recursos.length) { <app-recursos-estudiante [recursos]="l.recursos" /> }
+            @if (l.archivoId) {
+              <button type="button" class="btn btn-contorno btn-sm descargar-pdf" (click)="descargarRecurso(l, $event)"
+                [disabled]="descargandoId() === l.archivoId">
+                <lucide-icon name="download" [size]="16" aria-hidden="true" />
+                {{ descargandoId() === l.archivoId ? 'Descargando…' : 'Descargar PDF de la lección' }}
+              </button>
+            }
+            @if (!l.recursos.length && !l.archivoId) {
+              <p class="sin-materiales">Esta lección no tiene materiales para descargar.</p>
+            }
+          </section>
+        } @else {
+          <!-- El estudiante inscrito valora el curso sin salir del aula -->
+          <app-resenas-curso [cursoId]="d.curso.id" [estudiante]="true" />
+        }
+      </div>
+    </div>
+  </div>
+
+  @if (sidebarAbierto()) {
+  <aside class="temario-lateral" aria-label="Temario del curso">
+    <div class="temario-cabecera">
+      <div class="temario-cabecera-top">
+        <h2>Contenido del curso</h2>
+        <button type="button" class="btn-cerrar-sidebar" (click)="alternarSidebar()"
+          aria-label="Ocultar contenido del curso" title="Ocultar temario">
+          <lucide-icon name="x" [size]="20" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+    <div class="modulos">
+      @for (m of d.modulos; track m.id) {
+      <section class="modulo">
+        <button type="button" class="cabecera-modulo" (click)="alternar(m.id)"
+          [attr.aria-expanded]="abiertos().includes(m.id)">
+          <span class="nombre-modulo">
+            <span>Sección {{ m.orden }}: {{ m.titulo }}</span>
+            <small class="num">{{ completadasDe(m.id) }} / {{ m.lecciones.length }}</small>
+          </span>
+          <lucide-icon [name]="abiertos().includes(m.id) ? 'chevron-up' : 'chevron-down'" [size]="20"
+            aria-hidden="true" />
+        </button>
+        @if (abiertos().includes(m.id)) {
+        <ul class="lista-lecciones">
+          @for (item of contenidosDelModulo(m.id); track item.id) {
+          <li class="item-leccion" [class.actual]="item.id === l.id">
+            <div class="item-fila">
+              <div class="item-cabecera-fila">
+                @if (item.tipo === 'EVALUACION') {
+                <!-- La evaluación se completa al aprobarla: la casilla solo informa -->
+                <span class="marca marca-evaluacion" [class.hecha]="item.progreso.completada" role="img"
+                  [attr.aria-label]="item.progreso.completada ? 'Evaluación aprobada' : 'Evaluación pendiente de aprobar'"
+                  [title]="item.progreso.completada ? 'Evaluación aprobada' : 'Se completa al aprobar la evaluación'">
+                  @if (item.progreso.completada) { <lucide-icon name="check" [size]="14" aria-hidden="true" /> }
+                </span>
+                } @else {
+                <button type="button" class="marca" [class.hecha]="item.progreso.completada"
+                  (click)="alternarCompletada(item, $event)"
+                  [attr.aria-label]="item.progreso.completada ? 'Desmarcar lección ' + item.titulo : 'Completar lección ' + item.titulo"
+                  [title]="item.progreso.completada ? 'Completada (clic para desmarcar)' : 'Marcar como completada'">
+                  @if (item.progreso.completada) { <lucide-icon name="check" [size]="14" aria-hidden="true" /> }
+                </button>
+                }
+                <a [routerLink]="ruta(item)" class="item-enlace" [attr.aria-current]="item.id === l.id ? 'page' : null">
+                  <span class="item-texto">
+                    <span class="item-titulo">{{ item.orden }}. {{ item.titulo }}</span>
+                    <small class="item-meta">
+                      <lucide-icon [name]="icono(item.tipo)" [size]="13" aria-hidden="true" />
+                      <span>{{ tipoTexto(item.tipo) }}</span>
+                      @if (item.progreso.completada) {
+                      <span class="meta-sep">·</span>
+                      <span class="meta-completada">{{ item.tipo === 'EVALUACION' ? 'Aprobada' : 'Completado' }}</span>
+                      }
+                    </small>
+                  </span>
+                </a>
+              </div>
+              @if (item.archivoId) {
+              <div class="item-accion-recurso">
+                <button type="button" class="btn-recurso-udemy" (click)="descargarRecurso(item, $event)"
+                  [disabled]="descargandoId() === item.archivoId"
+                  [attr.aria-label]="'Descargar recurso de ' + item.titulo"
+                  [title]="'Descargar recurso PDF: ' + item.titulo">
+                  @if (descargandoId() === item.archivoId) {
+                  <lucide-icon name="loader-circle" [size]="13" class="icono-girando" aria-hidden="true" />
+                  <span>Descargando…</span>
+                  } @else {
+                  <lucide-icon name="download" [size]="13" aria-hidden="true" />
+                  <span>Recursos</span>
+                  }
+                </button>
+              </div>
+              }
+            </div>
+          </li>
+          }
+        </ul>
+        }
+      </section>
+      }
+    </div>
+  </aside>
+  }
+  @if (modalCompartirAbierto()) {
+  <app-modal-compartir [titulo]="d.curso.titulo" [url]="urlCurso()" (cerrar)="modalCompartirAbierto.set(false)" />
+  }
+  @if (modalReporteAbierto()) {
+  <app-modal titulo="Reportar curso" (cerrar)="modalReporteAbierto.set(false)">
+    <form class="form-reporte-curso" (ngSubmit)="enviarReporteCurso()">
+      <p class="texto-suave">
+        Indica por qué consideras que este curso incumple las normas o presenta problemas graves de contenido.
+        El equipo de administración lo revisará en el centro de alertas.
+      </p>
+      <label class="campo">
+        <span>Motivo del reporte</span>
+        <textarea
+          class="control"
+          rows="4"
+          maxlength="500"
+          placeholder="Describe el problema detectado (mínimo 5 caracteres)…"
+          [ngModel]="motivoReporte()"
+          (ngModelChange)="motivoReporte.set($event)"
+          name="motivoReporte"
+          required
+        ></textarea>
+      </label>
+      @if (errorReporte()) {
+        <p class="mensaje-error" role="alert">{{ errorReporte() }}</p>
+      }
+      <div class="acciones-modal-reporte">
+        <button type="button" class="btn btn-contorno" (click)="modalReporteAbierto.set(false)">Cancelar</button>
+        <button type="submit" class="btn btn-primario" [disabled]="enviandoReporte()">
+          {{ enviandoReporte() ? 'Enviando…' : 'Enviar reporte' }}
+        </button>
+      </div>
+    </form>
+  </app-modal>
+  }
+</div>
+}
+}
