@@ -51,10 +51,21 @@ const esquema = z
     /** Solo como último recurso: TLS sin verificar el certificado (cifra, pero no protege de un intermediario). */
     DB_SSL_SIN_VERIFICAR: booleano('false'),
     PDF_DIR: z.string().trim().min(1).default('uploads/pdf'),
-    VIDEO_ALMACEN: z.enum(['postgres', 'supabase']).default('postgres'),
+    VIDEO_ALMACEN: z.enum(['postgres', 'supabase', 's3']).default('postgres'),
     VIDEO_SUPABASE_URL: opcional,
     VIDEO_SUPABASE_CLAVE: opcional,
     VIDEO_SUPABASE_BUCKET: z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/).default('learnity-videos'),
+
+    /** local = disco y PostgreSQL (desarrollo y pruebas) · s3 = almacén de objetos estándar S3 (Cloudflare R2, ADR-008). */
+    ALMACEN_OBJETOS: z.enum(['local', 's3']).default('local'),
+    S3_ENDPOINT: opcional,
+    S3_REGION: z.string().trim().min(1).default('auto'),
+    S3_ACCESS_KEY_ID: opcional,
+    S3_SECRET_ACCESS_KEY: opcional,
+    S3_BUCKET_PRIVADO: z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/).optional(),
+    S3_BUCKET_PUBLICO: z.string().regex(/^[a-z0-9][a-z0-9-]{0,62}$/).optional(),
+    /** Origen público del bucket de imágenes (CDN). Nunca se guarda en la base: solo se usa para redirigir. */
+    MEDIA_PUBLIC_URL: opcional.transform((v) => v?.replace(/\/+$/, '')),
 
     JWT_SECRET: z.string().min(32, 'JWT_SECRET debe tener al menos 32 caracteres aleatorios'),
     /** Vida del access token (JWT que el navegador guarda solo en memoria). */
@@ -91,6 +102,21 @@ const esquema = z
       if (!e.VIDEO_SUPABASE_CLAVE) {
         ctx.addIssue({code:'custom',path:['VIDEO_SUPABASE_CLAVE'],message:'configura la clave de servidor para Storage'});
       }
+    }
+    if (e.ALMACEN_OBJETOS === 's3' || e.VIDEO_ALMACEN === 's3') {
+      if (!e.S3_ENDPOINT || !esOrigenHttps(e.S3_ENDPOINT)) {
+        ctx.addIssue({ code: 'custom', path: ['S3_ENDPOINT'], message: 'indica el origen HTTPS del almacén S3, sin el nombre del bucket' });
+      }
+      for (const clave of ['S3_ACCESS_KEY_ID', 'S3_SECRET_ACCESS_KEY', 'S3_BUCKET_PRIVADO', 'S3_BUCKET_PUBLICO'] as const) {
+        if (!e[clave]) ctx.addIssue({ code: 'custom', path: [clave], message: 'obligatorio con ALMACEN_OBJETOS=s3 o VIDEO_ALMACEN=s3' });
+      }
+      // Con el público se expondrían los archivos privados; con el de Supabase no se sabría dónde está cada grabación.
+      if (e.S3_BUCKET_PRIVADO && [e.S3_BUCKET_PUBLICO, e.VIDEO_SUPABASE_BUCKET].includes(e.S3_BUCKET_PRIVADO)) {
+        ctx.addIssue({ code: 'custom', path: ['S3_BUCKET_PRIVADO'], message: 'debe ser distinto del bucket público y del de Supabase' });
+      }
+    }
+    if (e.MEDIA_PUBLIC_URL && !esOrigenHttps(e.MEDIA_PUBLIC_URL)) {
+      ctx.addIssue({ code: 'custom', path: ['MEDIA_PUBLIC_URL'], message: 'indica un origen https:// exacto, sin rutas' });
     }
     if (e.CORREO_TRANSPORTE === 'gmail') {
       for (const clave of ['GMAIL_CLIENT_ID', 'GMAIL_CLIENT_SECRET', 'GMAIL_REFRESH_TOKEN', 'GMAIL_REMITENTE'] as const) {

@@ -16,12 +16,13 @@ import path from 'node:path';
 import { env } from '../config/env.js';
 import { AppError } from '../http/app-error.js';
 import { binarioRepository } from './binario.repository.js';
+import { type OpcionesObjeto, objetosS3 } from './objetos-s3.js';
 
 import {
   MAX_PDF_BYTES,
   validarBytesPdf,
 } from './pdf-validacion.js';
-import { NOMBRE_ARCHIVO_INTERNO } from './recurso-validacion.js';
+import { NOMBRE_ARCHIVO_INTERNO, TIPO_MIME } from './recurso-validacion.js';
 
 /** Archivo ya recibido en el directorio temporal del almacén (ver `reservarTemporal`). */
 export interface ArchivoTemporal {
@@ -29,7 +30,8 @@ export interface ArchivoTemporal {
 }
 
 /**
- * Almacén de archivos privados (ADR-005, 5.2). Hoy hay una sola implementación, `almacenLocal`.
+ * Almacén de archivos privados (ADR-005, 5.2). `almacenLocal` guarda en disco y PostgreSQL o, con
+ * ALMACEN_OBJETOS=s3, en el bucket privado (ADR-008); los temporales de subida siempre van a disco.
  *
  * SEAM PARA PRUEBAS (acordado con qa-edge, RG-06/H9): las pruebas inyectan fallos de disco
  * sustituyendo propiedades de `almacenLocal` (`guardar`, `eliminar`, `leer`, `existeYCoincide`,
@@ -100,6 +102,18 @@ function rutaInterna(nombre: string): string {
   return path.join(directorio(), nombre);
 }
 
+/** Nombre del archivo dentro del bucket privado. */
+export function claveArchivo(nombre: string): string {
+  return `archivos/${nombre}`;
+}
+
+export function opcionesArchivo(nombre: string): OpcionesObjeto {
+  return {
+    contentType: TIPO_MIME[path.extname(nombre).toLowerCase()],
+    cacheControl: 'private, no-store',
+  };
+}
+
 /** Solo acepta rutas que `reservarTemporal` pudo haber entregado. */
 function rutaTemporalSegura(ruta: string): string {
   const resuelta = path.resolve(ruta);
@@ -134,6 +148,21 @@ export const almacenLocal: AlmacenArchivos = {
     origen: Buffer | ArchivoTemporal,
   ): Promise<void> {
     const destino = rutaInterna(nombre);
+
+    if (objetosS3.activo()) {
+      const subir = (bytes: Buffer) =>
+        objetosS3.guardar('privado', claveArchivo(nombre), bytes, opcionesArchivo(nombre));
+
+      if (Buffer.isBuffer(origen)) {
+        await subir(origen);
+      } else {
+        const temporal = rutaTemporalSegura(origen.rutaTemporal);
+        await subir(await readFile(temporal));
+        await borrarSiExiste(temporal);
+      }
+
+      return;
+    }
 
     await mkdir(directorio(), {
       recursive: true,
@@ -177,6 +206,25 @@ export const almacenLocal: AlmacenArchivos = {
     tamanoEsperado: number,
   ): Promise<Buffer> {
     const ruta = rutaInterna(nombre);
+
+    if (objetosS3.activo()) {
+      const bytes =
+        (await objetosS3.leer('privado', claveArchivo(nombre))) ??
+        (await binarioRepository.leer(nombre));
+
+      if (
+        !bytes ||
+        bytes.length !== tamanoEsperado ||
+        bytes.length < 1 ||
+        bytes.length > MAX_PDF_BYTES
+      ) {
+        throw AppError.noEncontrado(
+          'Archivo no disponible.',
+        );
+      }
+
+      return bytes;
+    }
 
     try {
       let info;
@@ -260,7 +308,13 @@ export const almacenLocal: AlmacenArchivos = {
   },
 
   async eliminar(nombre: string): Promise<void> {
-    await borrarSiExiste(rutaInterna(nombre));
+    const ruta = rutaInterna(nombre);
+
+    if (objetosS3.activo()) {
+      await objetosS3.eliminar('privado', claveArchivo(nombre));
+    }
+
+    await borrarSiExiste(ruta);
     await binarioRepository.eliminar(nombre).catch(() => undefined);
   },
 

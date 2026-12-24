@@ -72,6 +72,12 @@ export const identidadController = {
   /** Público: las fotos se ven en el catálogo y en las reseñas. El nombre es un UUID validado. */
   async foto(req: Request, res: Response) {
     const nombre = String(req.params['nombre']);
+    const cdn = await almacenFotos.urlCdn(nombre);
+    if (cdn) {
+      res.setHeader('Cache-Control', 'public, max-age=3600');
+      res.redirect(302, cdn);
+      return;
+    }
     const foto = await almacenFotos.leer(nombre);
     const etag = `"${nombre}-${foto.bytes.byteLength}"`;
     res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');

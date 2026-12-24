@@ -3,10 +3,12 @@ import { lstat, mkdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import type { RequestHandler } from 'express';
 import multer from 'multer';
+import sharp from 'sharp';
 
 import { env } from '../config/env.js';
 import { AppError } from '../http/app-error.js';
 import { binarioRepository } from './binario.repository.js';
+import { type OpcionesObjeto, objetosS3 } from './objetos-s3.js';
 
 /** Fotos de perfil y portadas: hasta 2 MiB, JPEG, PNG o WebP reconocidos por su contenido (no por la extensión). */
 export const MAX_FOTO_BYTES = 2 * 1024 * 1024;
@@ -59,6 +61,16 @@ export function esUrlFotoExterna(valor: string): boolean {
   }
 }
 
+/** Nombre de la foto dentro del almacén S3 y de `archivo_binario`. */
+export function claveFoto(nombre: string): string {
+  return `fotos/${nombre}`;
+}
+
+/** El nombre es un UUID que nunca se reutiliza: el navegador y la CDN pueden conservarla un año. */
+export function opcionesFoto(nombre: string): OpcionesObjeto {
+  return { contentType: MIME[nombre.split('.').pop()!], cacheControl: 'public, max-age=31536000, immutable' };
+}
+
 /** Carpeta privada junto a los PDF: nunca dentro de frontend/public ni servida como estática. */
 function directorio(): string {
   return path.join(path.resolve(env.PDF_DIR), 'fotos');
@@ -106,6 +118,19 @@ export function pixelesDeImagen(bytes: Buffer, extension: 'jpg' | 'png' | 'webp'
   }
 }
 
+/** WebP de hasta 1600 px, ya orientado y sin metadatos: la foto de un teléfono suele llevar la ubicación GPS (LOPDP). */
+async function optimizar(bytes: Buffer): Promise<Buffer> {
+  try {
+    return await sharp(bytes, { limitInputPixels: MAX_FOTO_PIXELES })
+      .rotate()
+      .resize({ width: 1600, height: 1600, fit: 'inside', withoutEnlargement: true })
+      .webp({ quality: 82 })
+      .toBuffer();
+  } catch {
+    throw invalida('La imagen está dañada o incompleta. Vuelve a exportarla y súbela de nuevo.');
+  }
+}
+
 export const almacenFotos = {
   /** Valida y guarda la imagen; devuelve la URL pública relativa que se guarda en persona.foto_url. */
   async guardar(bytes: Buffer): Promise<string> {
@@ -120,22 +145,40 @@ export const almacenFotos = {
     if ((pixelesDeImagen(bytes, extension) ?? 0) > MAX_FOTO_PIXELES) {
       throw invalida('La imagen tiene demasiados píxeles (máximo 40 megapíxeles). Redúcela y vuelve a subirla.');
     }
-    const nombre = `${randomUUID()}.${extension}`;
+    const optimizada = await optimizar(bytes);
+    const nombre = `${randomUUID()}.webp`;
+    if (objetosS3.activo()) {
+      await objetosS3.guardar('publico', claveFoto(nombre), optimizada, opcionesFoto(nombre));
+      return PREFIJO_URL_FOTO + nombre;
+    }
     await mkdir(directorio(), { recursive: true });
-    await writeFile(ruta(nombre), bytes, { flag: 'wx', mode: 0o600 });
-    await binarioRepository.guardar(`fotos/${nombre}`, bytes);
+    await writeFile(ruta(nombre), optimizada, { flag: 'wx', mode: 0o600 });
+    await binarioRepository.guardar(claveFoto(nombre), optimizada);
     return PREFIJO_URL_FOTO + nombre;
+  },
+
+  /** Dirección de la foto en la CDN; null si no hay CDN o si la foto es anterior al almacén S3 y aún no se migró. */
+  async urlCdn(nombre: string): Promise<string | null> {
+    if (!NOMBRE_FOTO.test(nombre)) throw AppError.noEncontrado('Foto no disponible.');
+    const url = objetosS3.urlPublica(claveFoto(nombre));
+    return url && (await objetosS3.existe('publico', claveFoto(nombre))) ? url : null;
   },
 
   async leer(nombre: string): Promise<{ bytes: Buffer; tipo: string }> {
     const destino = ruta(nombre);
+    if (objetosS3.activo()) {
+      const clave = claveFoto(nombre);
+      const bytes = (await objetosS3.leer('publico', clave)) ?? (await binarioRepository.leer(clave));
+      if (!bytes || bytes.length > MAX_FOTO_BYTES) throw AppError.noEncontrado('Foto no disponible.');
+      return { bytes, tipo: MIME[nombre.split('.').pop()!]! };
+    }
     try {
       let info;
       try {
         info = await lstat(destino);
       } catch (error) {
         if ((error as NodeJS.ErrnoException).code === 'ENOENT') {
-          const respaldado = await binarioRepository.leer(`fotos/${nombre}`);
+          const respaldado = await binarioRepository.leer(claveFoto(nombre));
           if (respaldado && respaldado.length <= MAX_FOTO_BYTES) {
             await mkdir(directorio(), { recursive: true });
             await writeFile(destino, respaldado, { mode: 0o600 }).catch(() => undefined);
@@ -159,7 +202,8 @@ export const almacenFotos = {
     if (!url?.startsWith(PREFIJO_URL_FOTO)) return;
     const nombre = url.slice(PREFIJO_URL_FOTO.length);
     if (!NOMBRE_FOTO.test(nombre)) return;
-    await binarioRepository.eliminar(`fotos/${nombre}`).catch(() => undefined);
+    if (objetosS3.activo()) await objetosS3.eliminar('publico', claveFoto(nombre));
+    await binarioRepository.eliminar(claveFoto(nombre)).catch(() => undefined);
     try {
       await unlink(ruta(nombre));
     } catch (error) {

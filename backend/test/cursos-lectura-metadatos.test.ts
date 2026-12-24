@@ -114,8 +114,8 @@ describe('Lecciones LECTURA', () => {
     const { idModulo } = await cursoConModulo();
     const subida = ok(await subirImagen(PNG), 201);
     imagenes.push(subida.imagenUrl);
-    assert.match(subida.imagenUrl, /^\/api\/fotos\/[0-9a-f-]{36}\.png$/);
-    assert.equal((await srv.pedir(subida.imagenUrl)).headers.get('content-type'), 'image/png');
+    assert.match(subida.imagenUrl, /^\/api\/fotos\/[0-9a-f-]{36}\.webp$/);
+    assert.equal((await srv.pedir(subida.imagenUrl)).headers.get('content-type'), 'image/webp');
 
     const bloques = [TEXTO, imagen(subida.imagenUrl), DESTACADO, imagen('https://mmoecuador.org/mapa.webp'), imagen('/img/mapa.png')];
     const creada = ok(await crearLectura(idModulo, { bloques }), 201).modulos[0].lecciones[0];

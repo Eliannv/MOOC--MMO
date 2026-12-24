@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync } from 'node:fs';
 import path from 'node:path';
 import { after, before, describe, it } from 'node:test';
+import sharp from 'sharp';
 import { carpetaPdfPropia } from './ayudas/archivos.js';
 import { crearFixtures, type Fixtures } from './ayudas/bd-fixtures.js';
 import { crearMarca } from './ayudas/datos.js';
@@ -21,7 +22,8 @@ const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==',
   'base64',
 );
-const JPEG = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0x10, 0x4a, 0x46, 0x49, 0x46, 0, 1, 0xff, 0xd9]);
+/** JPEG real: la subida lo abre para convertirlo a WebP. */
+const JPEG = await sharp({ create: { width: 2, height: 2, channels: 3, background: 'white' } }).jpeg().toBuffer();
 
 function subir(bytes: Buffer, nombre = 'yo.png', quien: Cuenta | null = ana) {
   const fd = new FormData();
@@ -61,10 +63,10 @@ describe('Sprint 4 · foto de perfil', () => {
   it('guarda la foto, la sirve públicamente con su tipo y borra la anterior al reemplazarla', async () => {
     const primera = await subir(PNG);
     assert.equal(primera.status, 200, primera.texto);
-    assert.match(primera.json.fotoUrl, /^\/api\/fotos\/[0-9a-f-]{36}\.png$/);
+    assert.match(primera.json.fotoUrl, /^\/api\/fotos\/[0-9a-f-]{36}\.webp$/, 'toda imagen se guarda como WebP');
     const servida = await srv.pedir(primera.json.fotoUrl);
     assert.equal(servida.status, 200);
-    assert.equal(servida.headers.get('content-type'), 'image/png');
+    assert.equal(servida.headers.get('content-type'), 'image/webp');
     assert.equal(servida.headers.get('cache-control'), 'public, max-age=31536000, immutable');
     const etag = servida.headers.get('etag');
     assert.ok(etag, 'incluye cabecera ETag');
@@ -73,7 +75,7 @@ describe('Sprint 4 · foto de perfil', () => {
 
     const segunda = await subir(JPEG, 'yo.jpg');
     assert.equal(segunda.status, 200, segunda.texto);
-    assert.match(segunda.json.fotoUrl, /\.jpg$/);
+    assert.match(segunda.json.fotoUrl, /\.webp$/);
     assert.equal(fotosEnDisco().length, 1, 'la foto anterior se borró');
     assert.equal((await srv.pedir(primera.json.fotoUrl)).status, 404);
   });
@@ -142,10 +144,10 @@ describe('Sprint 4 · portada del curso', () => {
 
     const r = await subirPortada(JPEG, docente);
     assert.equal(r.status, 201, r.texto);
-    assert.match(r.json.portadaUrl, /^\/api\/fotos\/[0-9a-f-]{36}\.jpg$/);
+    assert.match(r.json.portadaUrl, /^\/api\/fotos\/[0-9a-f-]{36}\.webp$/);
     const servida = await srv.pedir(r.json.portadaUrl);
     assert.equal(servida.status, 200);
-    assert.equal(servida.headers.get('content-type'), 'image/jpeg');
+    assert.equal(servida.headers.get('content-type'), 'image/webp');
     // La portada no pertenece a ninguna cuenta: se borra aquí para no dejarla en archivo_binario.
     // Import dinámico: uno estático cargaría la configuración antes de que carpetaPdfPropia fije PDF_DIR.
     const { almacenFotos } = await import('../src/shared/archivos/fotos.js');

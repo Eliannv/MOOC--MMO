@@ -1,5 +1,6 @@
 import jwt from 'jsonwebtoken';
 import { createHash } from 'node:crypto';
+import { objetosS3 } from '../../../shared/archivos/objetos-s3.js';
 import { registrarEvento } from '../../../shared/log/registro.js';
 import { storagePrivado } from './grabaciones.storage.js';
 import type { PoolClient } from 'pg';
@@ -35,6 +36,11 @@ async function visible(db: PoolClient, leccion: number, u: UsuarioSesion) {
   );
   if (!g) throw denegar();
   return g;
+}
+/** Bucket privado de las grabaciones nuevas; null = bloques en PostgreSQL. */
+function bucketNuevo(): string | null {
+  if (env.VIDEO_ALMACEN === 's3') return objetosS3.bucketDe('privado');
+  return env.VIDEO_ALMACEN === 'supabase' ? env.VIDEO_SUPABASE_BUCKET : null;
 }
 async function leerFragmento(
   db: PoolClient,
@@ -85,8 +91,7 @@ export const grabacionesService = {
         if (!u.roles.includes('DOCENTE') || !(await repo.cursoEditable(db, curso, u.idPersona)))
           throw denegar();
         await repo.depurar(db, curso);
-        const bucket = env.VIDEO_ALMACEN === 'supabase' ? env.VIDEO_SUPABASE_BUCKET : null;
-        await repo.iniciar(db, id, curso, u.idPersona, tamano, bucket);
+        await repo.iniciar(db, id, curso, u.idPersona, tamano, bucketNuevo());
         const g = await repo.buscar(db, id, u.idPersona);
         if (!g || g.curso !== curso || g.tamano !== tamano)
           throw AppError.conflicto('Elige nuevamente el archivo.');

@@ -1,10 +1,11 @@
 import './ayudas/guardia-bd.js';
 import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
-import { existsSync, unlinkSync } from 'node:fs';
+import { existsSync, readFileSync, unlinkSync } from 'node:fs';
 import path from 'node:path';
 import { describe, it } from 'node:test';
 import { PDFDocument } from 'pdf-lib';
+import sharp from 'sharp';
 import { almacenLocal } from '../src/shared/archivos/almacen.js';
 import { binarioRepository } from '../src/shared/archivos/binario.repository.js';
 import { PREFIJO_URL_FOTO, almacenFotos } from '../src/shared/archivos/fotos.js';
@@ -91,19 +92,19 @@ describe('Respaldo binario en PostgreSQL (040_archivo_binario)', () => {
       assert.equal(existsSync(rutaFisicaPdf), true);
       await almacenLocal.eliminar(nombrePdf);
 
-      const bytesJpeg = Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0x00, 0x10, 0x4a, 0x46, 0x49, 0x46, 0xff, 0xd9]);
+      const bytesJpeg = await sharp({ create: { width: 2, height: 2, channels: 3, background: 'white' } }).jpeg().toBuffer();
       const urlFoto = await almacenFotos.guardar(bytesJpeg);
       assert.equal(urlFoto.startsWith(PREFIJO_URL_FOTO), true);
       const nombreFoto = urlFoto.slice(PREFIJO_URL_FOTO.length);
       const rutaFisicaFoto = path.join(dirBase, 'fotos', nombreFoto);
-      assert.equal(existsSync(rutaFisicaFoto), true);
+      const bytesWebp = readFileSync(rutaFisicaFoto);
 
       unlinkSync(rutaFisicaFoto);
       assert.equal(existsSync(rutaFisicaFoto), false);
 
       const recuperadaFoto = await almacenFotos.leer(nombreFoto);
-      assert.deepEqual(recuperadaFoto.bytes, bytesJpeg);
-      assert.equal(recuperadaFoto.tipo, 'image/jpeg');
+      assert.deepEqual(recuperadaFoto.bytes, bytesWebp);
+      assert.equal(recuperadaFoto.tipo, 'image/webp');
       assert.equal(existsSync(rutaFisicaFoto), true);
       await almacenFotos.eliminarPorUrl(urlFoto);
     } finally {

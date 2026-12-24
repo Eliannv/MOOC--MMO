@@ -1,3 +1,4 @@
+import { objetosS3 } from '../../../shared/archivos/objetos-s3.js';
 import { env } from '../../../shared/config/env.js';
 import { AppError } from '../../../shared/http/app-error.js';
 
@@ -8,6 +9,9 @@ const indisponible = () =>
     'ALMACEN_NO_DISPONIBLE',
   );
 const ruta = (clave: string, numero: number) => `grabaciones/${clave}/${numero}.bin`;
+
+/** Cada grabación recuerda su bucket: las de Supabase se siguen leyendo de allí aunque las nuevas vayan a S3. */
+const esS3 = (bucket: string) => bucket === env.S3_BUCKET_PRIVADO;
 
 /** Solo la API conoce la clave del servidor. El alumno recibe bytes autorizados por Learnity. */
 async function pedir(ruta: string, opciones: RequestInit = {}) {
@@ -37,6 +41,8 @@ async function pedir(ruta: string, opciones: RequestInit = {}) {
 
 export const storagePrivado = {
   async comprobarBucket(bucket: string) {
+    // El API de S3 no dice si un bucket de R2 es público: eso se revisa en el panel de Cloudflare.
+    if (esS3(bucket)) return;
     const r = await pedir('bucket/' + encodeURIComponent(bucket));
     const datos = (await r.json().catch(() => null)) as { id: string; public: boolean } | null;
     if (datos?.id !== bucket || datos.public !== false) {
@@ -48,6 +54,13 @@ export const storagePrivado = {
     }
   },
   async guardar(bucket: string, clave: string, numero: number, bytes: Buffer) {
+    if (esS3(bucket)) {
+      await objetosS3.guardar('privado', ruta(clave, numero), bytes, {
+        contentType: 'application/octet-stream',
+        cacheControl: 'private, no-store',
+      });
+      return;
+    }
     const r = await pedir(`object/${encodeURIComponent(bucket)}/${ruta(clave, numero)}`, {
       method: 'POST',
       headers: {
@@ -60,6 +73,11 @@ export const storagePrivado = {
     await r.body?.cancel();
   },
   async leer(bucket: string, clave: string, numero: number, tamano: number) {
+    if (esS3(bucket)) {
+      const bloque = await objetosS3.leer('privado', ruta(clave, numero));
+      if (bloque?.length !== tamano) throw indisponible();
+      return bloque;
+    }
     const r = await pedir(`object/${encodeURIComponent(bucket)}/${ruta(clave, numero)}`);
     const stream = r.body?.getReader();
     if (!stream) throw indisponible();
@@ -85,10 +103,15 @@ export const storagePrivado = {
     }
   },
   async retirar(bucket: string, clave: string, partes: number) {
+    const objetos = Array.from({ length: partes }, (_, i) => ruta(clave, i));
+    if (esS3(bucket)) {
+      await objetosS3.eliminarLote('privado', objetos);
+      return;
+    }
     const r = await pedir('object/' + encodeURIComponent(bucket), {
       method: 'DELETE',
       headers: { 'content-type': 'application/json' },
-      body: JSON.stringify({ prefixes: Array.from({ length: partes }, (_, i) => ruta(clave, i)) }),
+      body: JSON.stringify({ prefixes: objetos }),
     });
     await r.body?.cancel();
   },
