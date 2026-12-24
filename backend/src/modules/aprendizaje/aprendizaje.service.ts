@@ -53,6 +53,7 @@ function ordenarTemario(filas: FilaLeccion[], recursos: (RecursoAprendizaje & { 
         grabacionId: fila.grabacionId,
         evaluacionId: fila.tipo === 'EVALUACION' ? fila.evaluacionId : null,
         recursos: recursos.filter((r) => r.leccionId === fila.id).map(({ leccionId: _, ...r }) => r),
+        ...(fila.tipo === 'LECTURA' ? { bloques: fila.bloques ?? [] } : {}),
         progreso: { segundosVistos: fila.segundosVistos ?? 0, completada: fila.completada ?? false },
       });
     }

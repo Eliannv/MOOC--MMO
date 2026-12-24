@@ -56,6 +56,10 @@ export function datosPrevia(c: CursoDetalle) {
     portadaUrl: c.portadaUrl ?? '',
     objetivos: c.objetivos ?? [],
     requisitos: c.requisitos ?? [],
+    enfoques: c.enfoques ?? [],
+    publicoObjetivo: c.publicoObjetivo,
+    duracionEstimadaMin: c.duracionEstimadaMin,
+    programa: c.programa,
   };
 }
 

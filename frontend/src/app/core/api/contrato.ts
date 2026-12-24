@@ -31,6 +31,7 @@ export type OrdenCatalogo = NonNullable<ConsultaCatalogo['orden']>;
 export type DatosCurso = Esquemas['DatosCurso'];
 export type DatosModulo = Esquemas['DatosModulo'];
 export type DatosLeccion = Esquemas['DatosLeccion'];
+export type BloqueLectura = Esquemas['BloqueLectura'];
 
 export type ArchivoPdf = Esquemas['ArchivoPdf'];
 export type LeccionPrivada = Esquemas['LeccionPrivada'];

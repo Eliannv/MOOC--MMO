@@ -82,6 +82,20 @@
         }
       </div>
 
+      @if (enfoques().length || datosMmo().length) {
+        <div class="bloque">
+          <h3>Enfoque del curso</h3>
+          @if (enfoques().length) {
+            <ul class="enfoques" aria-label="Enfoques transversales">
+              @for (e of enfoques(); track e) { <li class="chip">{{ e }}</li> }
+            </ul>
+          }
+          <dl class="datos-mmo">
+            @for (d of datosMmo(); track d.etiqueta) { <div><dt>{{ d.etiqueta }}</dt><dd>{{ d.valor }}</dd></div> }
+          </dl>
+        </div>
+      }
+
       @if (requisitos().length) {
         <div class="bloque">
           <h3>Requisitos previos</h3>
@@ -114,9 +128,13 @@
       </div>
     } @else {
       @if (actual(); as a) {
-        <div class="reproductor">
-          <span class="play"><lucide-icon name="play" [size]="22" aria-hidden="true" /></span>
-        </div>
+        @if (a.leccion.tipo === 'LECTURA') {
+          <app-visor-lectura class="hoja lectura-previa" [bloques]="a.leccion.bloques ?? []" [titulo]="a.leccion.titulo" />
+        } @else {
+          <div class="reproductor">
+            <span class="play"><lucide-icon name="play" [size]="22" aria-hidden="true" /></span>
+          </div>
+        }
         <div class="leccion-actual">
           <h3>{{ a.leccion.titulo }}</h3>
           <div class="progreso">

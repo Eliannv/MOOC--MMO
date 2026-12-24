@@ -552,6 +552,10 @@
       "requisitos": [
         "r1"
       ],
+      "enfoques": [],
+      "publicoObjetivo": null,
+      "duracionEstimadaMin": null,
+      "programa": null,
       "temario": [
         {
           "id": "<id:modulo#m1>",
@@ -621,6 +625,10 @@
       "requisitos": [
         "r1"
       ],
+      "enfoques": [],
+      "publicoObjetivo": null,
+      "duracionEstimadaMin": null,
+      "programa": null,
       "temario": []
     }
   },
@@ -669,6 +677,10 @@
       "requisitos": [
         "r1"
       ],
+      "enfoques": [],
+      "publicoObjetivo": null,
+      "duracionEstimadaMin": null,
+      "programa": null,
       "temario": []
     }
   },
@@ -717,6 +729,10 @@
       "requisitos": [
         "r1"
       ],
+      "enfoques": [],
+      "publicoObjetivo": null,
+      "duracionEstimadaMin": null,
+      "programa": null,
       "temario": []
     }
   },
@@ -765,6 +781,10 @@
       "requisitos": [
         "r1"
       ],
+      "enfoques": [],
+      "publicoObjetivo": null,
+      "duracionEstimadaMin": null,
+      "programa": null,
       "temario": []
     }
   },

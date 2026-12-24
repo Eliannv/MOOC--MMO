@@ -10,6 +10,7 @@ import type {
   CursoRevision,
   DecisionRevision,
   EstadoRevision,
+  MetadatosVirtuales,
 } from './cursos.modelo.js';
 import {
   detallePrivado,
@@ -25,6 +26,20 @@ import {
   politicaCurso,
 } from './politica-curso.js';
 import { temarioService } from './temario/temario.service.js';
+
+/** Los metadatos omitidos conservan los de `previos` (al crear, vacíos). */
+function conMetadatos(
+  datos: DatosCurso,
+  previos: MetadatosVirtuales = { enfoques: [], publicoObjetivo: null, duracionEstimadaMin: null, programa: null },
+) {
+  return {
+    ...datos,
+    enfoques: datos.enfoques ?? previos.enfoques,
+    publicoObjetivo: datos.publicoObjetivo === undefined ? previos.publicoObjetivo : datos.publicoObjetivo,
+    duracionEstimadaMin: datos.duracionEstimadaMin === undefined ? previos.duracionEstimadaMin : datos.duracionEstimadaMin,
+    programa: datos.programa === undefined ? previos.programa : datos.programa,
+  };
+}
 
 export interface ServicioCursos {
   // Para modules/contenido (CONTRATOS_SERVICIO §2.1)
@@ -102,7 +117,7 @@ export const cursosService = {
         ]);
       }
 
-      const idCurso = await fichaRepository.crearBorrador(cliente, idDocente, datos);
+      const idCurso = await fichaRepository.crearBorrador(cliente, idDocente, conMetadatos(datos));
       return detallePrivado(cliente, idCurso);
     }, { actor: usuario.idPersona });
   },
@@ -132,7 +147,7 @@ export const cursosService = {
       }
 
       const previos = await vigenciaPrevia(cliente, base.estado, idCurso, prevalidados);
-      await fichaRepository.actualizarCurso(cliente, idCurso, datos);
+      await fichaRepository.actualizarCurso(cliente, idCurso, conMetadatos(datos, base));
       return exigirVigencia(previos, await detallePrivado(cliente, idCurso, prevalidados));
     }, { actor: usuario.idPersona });
   },

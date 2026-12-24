@@ -14,6 +14,7 @@
       <li><strong>Descripción:</strong> explica el enfoque didáctico, los temas principales y a quién va dirigido.</li>
       <li><strong>Objetivos:</strong> al menos 3, hasta 10 y de hasta 200 caracteres cada uno.</li>
       <li><strong>Requisitos previos:</strong> opcionales, hasta 10.</li>
+      <li><strong>Enfoque pedagógico MMO:</strong> opcional; se muestra en la ficha pública solo lo que completes.</li>
     </app-info-ayuda>
   </div>
 
@@ -211,6 +212,59 @@
         </button>
       }
       <small class="error-campo" role="alert">{{ errorCampo('requisitos') }}</small>
+    </div>
+
+    <div class="enfoque-mmo" role="group" aria-labelledby="titulo-enfoque-mmo">
+      <h3 id="titulo-enfoque-mmo">Enfoque pedagógico MMO <span class="badge-etiqueta opcional">Opcional</span></h3>
+
+      <div class="campo" role="group" aria-labelledby="titulo-enfoques">
+        <span class="etiqueta-fila">
+          <span id="titulo-enfoques" class="nombre-campo">Enfoques transversales</span>
+          <span class="contador-campo num">{{ enfoques().length }} / máx. {{ maximoEnfoques }}</span>
+        </span>
+        <div class="chips-enfoque">
+          @for (e of opcionesEnfoque(); track e) {
+            @let elegido = enfoques().includes(e);
+            <button type="button" class="chip-filtro" [class.activo]="elegido" [attr.aria-pressed]="elegido"
+              [disabled]="!elegido && enfoques().length >= maximoEnfoques" (click)="alternarEnfoque(e)">
+              @if (elegido) { <lucide-icon name="check" [size]="14" aria-hidden="true" /> }
+              {{ e }}
+            </button>
+          }
+        </div>
+        <!-- Al salir del campo también se añade: lo escrito no se pierde al guardar. No marca la ficha hasta añadirse. -->
+        <div class="enfoque-propio">
+          <input #enfoquePropio class="control" maxlength="60" autocomplete="off" aria-label="Añadir otro enfoque" placeholder="Otro enfoque…"
+            (input)="$event.stopPropagation(); avisoEnfoque.set('')" (change)="$event.stopPropagation(); anadirEnfoque(enfoquePropio)"
+            (keydown.enter)="$event.preventDefault(); anadirEnfoque(enfoquePropio)" />
+          <button type="button" class="btn btn-contorno btn-sm" (click)="anadirEnfoque(enfoquePropio)">Añadir</button>
+        </div>
+        <small class="error-campo" role="alert">{{ avisoEnfoque() || errorCampo('enfoques') }}</small>
+      </div>
+
+      <div class="rejilla alinear-abajo">
+        <label class="campo">
+          <span class="nombre-campo">Dirigido a</span>
+          <input class="control" formControlName="publicoObjetivo" maxlength="200" placeholder="Ej. Mujeres de la comunidad, emprendedoras…" />
+          <small class="error-campo" role="alert">{{ errorCampo('publicoObjetivo') }}</small>
+        </label>
+        <label class="campo">
+          <span class="nombre-campo">Duración estimada (minutos)</span>
+          <input class="control" type="number" inputmode="numeric" formControlName="duracionEstimadaMin" min="1" max="6000" step="1" placeholder="Ej. 90" />
+          <small class="error-campo" role="alert">{{ errorCampo('duracionEstimadaMin') }}</small>
+        </label>
+      </div>
+
+      <label class="campo">
+        <span class="nombre-campo">Programa o área</span>
+        <input class="control" formControlName="programa" maxlength="120" list="programas-mmo" autocomplete="off" placeholder="Elige uno o escribe el tuyo…" />
+        <datalist id="programas-mmo">
+          <option value="Movimiento de Mujeres de El Oro"></option>
+          <option value='CAI "Rosa Vivar Arias"'></option>
+          <option value="Casa de Acogida Teresita"></option>
+        </datalist>
+        <small class="error-campo" role="alert">{{ errorCampo('programa') }}</small>
+      </label>
     </div>
   </fieldset>
 

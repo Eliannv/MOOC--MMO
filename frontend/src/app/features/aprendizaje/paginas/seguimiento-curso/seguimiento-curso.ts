@@ -13,6 +13,7 @@ import { CatalogoApi } from '../../../catalogo/catalogo.api';
 import { ContenidoApi } from '../../../contenido/contenido.api';
 import { ReproductorPrivado } from '../../../contenido/componentes/reproductor-privado';
 import { ReproductorYoutube } from '../../../contenido/componentes/reproductor-youtube';
+import { VisorLectura } from '../../../contenido/componentes/visor-lectura';
 import { esIdYoutube, type PosicionYoutube } from '../../../contenido/youtube';
 import {
   AprendizajeApi, idApi, type DetalleAprendizaje, type LeccionAprendizaje,
@@ -35,15 +36,16 @@ const TIPO_TEXTO: Record<LeccionAprendizaje['tipo'], string> = {
   VIDEO: 'Vídeo',
   DOCUMENTO: 'PDF',
   EVALUACION: 'Evaluación',
+  LECTURA: 'Lectura',
 };
 
 /**
  * Seguimiento del curso inscrito: el temario con el avance del estudiante, la lección abierta
- * (vídeo, PDF o evaluación), sus recursos y la reseña del curso. La URL nombra la lección abierta.
+ * (vídeo, PDF, lectura o evaluación), sus recursos y la reseña del curso. La URL nombra la lección abierta.
  */
 @Component({
   selector: 'app-seguimiento-curso',
-  imports: [ReproductorPrivado, Esqueleto, Modal, ModalCompartir, FormsModule, RouterLink, LucideAngularModule, BarraAula, ReproductorYoutube, EvaluacionEstudiante, RecursosEstudiante, ResenasCurso],
+  imports: [ReproductorPrivado, Esqueleto, Modal, ModalCompartir, FormsModule, RouterLink, LucideAngularModule, BarraAula, ReproductorYoutube, EvaluacionEstudiante, RecursosEstudiante, ResenasCurso, VisorLectura],
   templateUrl: './seguimiento-curso.html',
   styleUrl: './seguimiento-curso.scss',
 })
@@ -169,8 +171,8 @@ export class SeguimientoCurso {
       this.detalle.set(detalle);
       this.abiertos.set([modulo.id]);
       const leccion = modulo.lecciones.find((l) => l.id === leccionId)!;
-      // El PDF es el contenido de un documento o el material de apoyo de un vídeo.
-      if (leccion.archivoId) void this.cargarPdf(leccion.archivoId, actual);
+      // Solo un documento muestra su PDF en el visor; el de apoyo de otras lecciones se descarga desde Materiales.
+      if (leccion.tipo === 'DOCUMENTO' && leccion.archivoId) void this.cargarPdf(leccion.archivoId, actual);
     } catch (error) {
       if (actual !== this.solicitud) return;
       if (error instanceof HttpErrorResponse && error.status === 404) this.noDisponible.set(true);
@@ -251,7 +253,7 @@ export class SeguimientoCurso {
     }
   }
   protected icono(tipo: LeccionAprendizaje['tipo']): string {
-    return tipo === 'VIDEO' ? 'play' : tipo === 'EVALUACION' ? 'list-checks' : 'file-text';
+    return tipo === 'VIDEO' ? 'play' : tipo === 'EVALUACION' ? 'list-checks' : tipo === 'LECTURA' ? 'book-open' : 'file-text';
   }
   protected tipoTexto(tipo: LeccionAprendizaje['tipo']): string { return TIPO_TEXTO[tipo]; }
   protected completadasDe(moduloId: number): number {

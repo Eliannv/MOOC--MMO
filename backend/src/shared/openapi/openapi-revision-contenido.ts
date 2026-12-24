@@ -197,7 +197,7 @@ export const rutasRevisionContenido = {
       summary:
         'Subir o reemplazar el PDF principal (DOCENTE propietario)',
       description:
-        'Lecciones DOCUMENTO (su contenido) o VIDEO (material de apoyo), en cursos BORRADOR, RECHAZADO o PUBLICADO. Un PDF con páginas, sin cifrado, de 1 a 10485760 bytes. Se verifica su contenido. Límite: 30 subidas cada 15 minutos por IP (ADR-011, 11.4).',
+        'Lecciones DOCUMENTO (su contenido), VIDEO o LECTURA (material de apoyo), en cursos BORRADOR, RECHAZADO o PUBLICADO. Un PDF con páginas, sin cifrado, de 1 a 10485760 bytes. Se verifica su contenido. Límite: 30 subidas cada 15 minutos por IP (ADR-011, 11.4).',
       security: seguridad,
       parameters: [idRuta],
       requestBody: {
@@ -223,7 +223,7 @@ export const rutasRevisionContenido = {
       responses: {
         ...comunes,
         200: curso,
-        400: error(`Formulario o PDF inválidos, o lección que no es DOCUMENTO (SOLICITUD_INVALIDA), o ${idInvalido}`),
+        400: error(`Formulario o PDF inválidos, o lección EVALUACION (SOLICITUD_INVALIDA), o ${idInvalido}`),
         403: error('Sin rol DOCENTE o la lección no es de un curso propio (SIN_PERMISO)'),
         404: error('La lección no existe (NO_ENCONTRADO)'),
         409: error('Curso bloqueado (CURSO_BLOQUEADO)'),
@@ -241,7 +241,7 @@ export const rutasRevisionContenido = {
       tags: ['Contenido'],
       summary: 'Añadir un recurso descargable a la lección (DOCENTE propietario)',
       description:
-        'Lecciones DOCUMENTO o VIDEO de un curso BORRADOR, RECHAZADO o PUBLICADO. PDF, PPT, PPTX o ZIP de 1 a 10485760 bytes; ' +
+        'Lecciones DOCUMENTO, VIDEO o LECTURA de un curso BORRADOR, RECHAZADO o PUBLICADO. PDF, PPT, PPTX o ZIP de 1 a 10485760 bytes; ' +
         'el contenido debe corresponder a la extensión. Hasta 5 recursos por lección. El título es el nombre del archivo sin la extensión. ' +
         'Comparte el límite de 30 subidas cada 15 minutos por IP con el PDF principal.',
       security: seguridad,
@@ -260,7 +260,7 @@ export const rutasRevisionContenido = {
       responses: {
         ...comunes,
         201: curso,
-        400: error(`Formulario o archivo inválidos, más de 5 recursos o lección que no es DOCUMENTO ni VIDEO, o ${idInvalido}`),
+        400: error(`Formulario o archivo inválidos, más de 5 recursos o lección EVALUACION, o ${idInvalido}`),
         403: error('Sin rol DOCENTE o la lección no es de un curso propio (SIN_PERMISO)'),
         404: error('La lección no existe (NO_ENCONTRADO)'),
         409: error('Curso bloqueado (CURSO_BLOQUEADO)'),

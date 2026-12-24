@@ -79,13 +79,17 @@ export class DetalleCurso {
     const cuenta = (tipo: TipoLeccionPublica) => lecciones.filter((l) => l.tipo === tipo).length;
     const videos = cuenta('VIDEO');
     const documentos = cuenta('DOCUMENTO');
+    const lecturas = cuenta('LECTURA');
     const evaluaciones = cuenta('EVALUACION');
     const duracion = duracionCurso(c.minutos);
+    const estimada = duracionCurso(c.duracionEstimadaMin);
     return [
       { icono: 'book-open', texto: `${plural(c.modulos, 'módulo', 'módulos')} y ${leccionesTexto(c.lecciones)}` },
+      ...(estimada ? [{ icono: 'clock', texto: `Duración estimada: ${estimada}` }] : []),
       ...(duracion ? [{ icono: 'clock', texto: `${duracion} de vídeo` }] : []),
       ...(videos ? [{ icono: 'video', texto: plural(videos, 'vídeo', 'vídeos') }] : []),
       ...(documentos ? [{ icono: 'file-text', texto: plural(documentos, 'documento PDF descargable', 'documentos PDF descargables') }] : []),
+      ...(lecturas ? [{ icono: 'book-open', texto: plural(lecturas, 'lectura visual', 'lecturas visuales') }] : []),
       ...(evaluaciones ? [{ icono: 'list-checks', texto: plural(evaluaciones, 'evaluación', 'evaluaciones') }] : []),
       { icono: 'check', texto: 'Acceso a tu ritmo, sin fechas límite' },
     ];
@@ -186,15 +190,16 @@ export class DetalleCurso {
     this.abiertos.set(this.todosAbiertos() ? [] : (this.curso()?.temario ?? []).map((m) => m.id));
   }
 
-  /** «Intermedio · 3 módulos · 12 lecciones · 1 h 20 min»; sin «0 min». */
+  /** «Intermedio · 3 módulos · 12 lecciones · 1 h 20 min»; sin «0 min». La duración estimada, si existe, incluye las lecturas. */
   protected metaCabecera(c: DetalleCursoPublico): string {
-    return [NIVEL_TEXTO[c.nivel] ?? c.nivel, plural(c.modulos, 'módulo', 'módulos'), leccionesTexto(c.lecciones), duracionCurso(c.minutos)]
+    return [NIVEL_TEXTO[c.nivel] ?? c.nivel, plural(c.modulos, 'módulo', 'módulos'), leccionesTexto(c.lecciones), duracionCurso(c.duracionEstimadaMin ?? c.minutos)]
       .filter(Boolean)
       .join(' · ');
   }
 
   protected resumenTemario(c: DetalleCursoPublico): string {
-    return [plural(c.temario.length, 'sección', 'secciones'), leccionesTexto(c.lecciones), duracionCurso(c.minutos)]
+    const lecturas = c.temario.flatMap((m) => m.lecciones).filter((l) => l.tipo === 'LECTURA').length;
+    return [plural(c.temario.length, 'sección', 'secciones'), leccionesTexto(c.lecciones), lecturas ? plural(lecturas, 'lectura', 'lecturas') : '', duracionCurso(c.minutos)]
       .filter(Boolean)
       .join(' · ');
   }
@@ -208,6 +213,7 @@ export class DetalleCurso {
   protected tipoLeccion(l: LeccionTemario): string {
     if (l.tipo === 'DOCUMENTO') return 'PDF';
     if (l.tipo === 'EVALUACION') return 'Evaluación';
+    if (l.tipo === 'LECTURA') return 'Lectura';
     return duracionCurso(l.minutos) || 'Vídeo';
   }
 
@@ -219,6 +225,8 @@ export class DetalleCurso {
         return 'file-text';
       case 'EVALUACION':
         return 'list-checks';
+      case 'LECTURA':
+        return 'book-open';
     }
   }
 

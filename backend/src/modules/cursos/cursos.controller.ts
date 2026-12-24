@@ -23,6 +23,16 @@ export const cursosController = {
     const portadaUrl = await almacenFotos.guardar(bytes);
     res.status(201).json({ portadaUrl });
   },
+
+  /** Imagen de un bloque de LECTURA: mismo almacén y misma validación que la portada. */
+  async subirImagenLectura(req: Request, res: Response) {
+    const bytes = req.file?.buffer;
+    if (!bytes) {
+      throw AppError.solicitudInvalida('Selecciona una imagen.', [{ campo: 'foto', mensaje: 'El campo foto es obligatorio.' }]);
+    }
+    res.status(201).json({ imagenUrl: await almacenFotos.guardar(bytes) });
+  },
+
   async crearCurso(req: Request, res: Response) {
     const curso = await cursosService.crearCurso(req.body as DatosCurso, usuario(req));
     res.status(201).json(curso);

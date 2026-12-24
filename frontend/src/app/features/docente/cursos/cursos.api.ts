@@ -24,6 +24,14 @@ export class DocenteCursosApi {
     return r.portadaUrl;
   }
 
+  /** Imagen de un bloque de LECTURA (JPG, PNG o WebP de hasta 2 MB): devuelve la URL que se guarda en el bloque. */
+  async subirImagenLectura(archivo: File): Promise<string> {
+    const datos = new FormData();
+    datos.append('foto', archivo, archivo.name);
+    const r = await firstValueFrom(this.http.post<{ imagenUrl: string }>(`${this.base}/cursos/imagen-lectura`, datos));
+    return r.imagenUrl;
+  }
+
   misCursos(): Promise<ListaCursos> {
     return firstValueFrom(
       this.http.get<ListaCursos>(`${this.base}/docente/cursos`),

@@ -6,10 +6,10 @@
         @if (editable()) {
           <app-info-ayuda etiqueta="Ayuda: cómo organizar módulos y contenido">
             <li>Organiza el curso en <strong>módulos</strong> (hasta 10) y, dentro de cada uno, hasta <strong>12 contenidos</strong> en el orden en que los verá el estudiante.</li>
-            <li>Cada contenido es un <strong>vídeo de YouTube</strong>, un <strong>documento PDF</strong> (hasta 10 MB) o una <strong>evaluación</strong> de opción múltiple.</li>
-            <li>Los vídeos admiten un PDF de apoyo y cualquier lección puede tener recursos descargables (ZIP, diapositivas o plantillas).</li>
+            <li>Cada contenido es un <strong>vídeo de YouTube</strong>, un <strong>documento PDF</strong> (hasta 10 MB), una <strong>lectura</strong> con texto e imágenes o una <strong>evaluación</strong> de opción múltiple.</li>
+            <li>Los vídeos y las lecturas admiten un PDF de apoyo y cualquier lección puede tener recursos descargables (ZIP, diapositivas o plantillas).</li>
             <li>Cada evaluación lleva de <strong>5 a 10 preguntas</strong> con cuatro opciones y una correcta; se aprueba con el 60 % y el estudiante puede repetirla.</li>
-            <li>Para enviar a revisión, cada módulo necesita al menos un contenido, cada vídeo su enlace, cada documento su PDF y cada evaluación sus preguntas.</li>
+            <li>Para enviar a revisión, cada módulo necesita al menos un contenido, cada vídeo su enlace, cada documento su PDF, cada lectura al menos un bloque y cada evaluación sus preguntas.</li>
           </app-info-ayuda>
         }
       </div>
@@ -37,6 +37,7 @@
           <span class="modulo-titulo-texto">{{ m.titulo }}</span>
         </div>
         <span class="badge-contador-docs">{{ m.lecciones.length }} de 12 contenidos · {{ cuantos(m, 'VIDEO') }} vídeos
+          @if (cuantos(m, 'LECTURA')) { · {{ cuantos(m, 'LECTURA') }} {{ cuantos(m, 'LECTURA') === 1 ? 'lectura' : 'lecturas' }} }
           @if (cuantos(m, 'EVALUACION')) { · {{ cuantos(m, 'EVALUACION') }} evaluaciones }</span>
       </summary>
 
@@ -47,6 +48,7 @@
           <span class="separador-acciones" aria-hidden="true"></span>
           <button type="button" class="btn btn-contorno btn-sm" [disabled]="deshabilitado() || hayFormulario() || m.lecciones.length >= 12" (click)="abrirLeccion(m, 'VIDEO')">+ Vídeo</button>
           <button type="button" class="btn btn-contorno btn-sm" [disabled]="deshabilitado() || hayFormulario() || m.lecciones.length >= 12" (click)="abrirLeccion(m, 'DOCUMENTO')">+ PDF</button>
+          <button type="button" class="btn btn-contorno btn-sm" [disabled]="deshabilitado() || hayFormulario() || m.lecciones.length >= 12" (click)="abrirLeccion(m, 'LECTURA')">+ Lectura</button>
           <button type="button" class="btn btn-contorno btn-sm" [disabled]="deshabilitado() || hayFormulario() || m.lecciones.length >= 12" (click)="abrirLeccion(m, 'EVALUACION')">+ Evaluación</button>
         </div>
       }
@@ -91,15 +93,17 @@
                     @switch (l.tipo) {
                       @case ('VIDEO') { {{ l.grabacionId ? 'Grabación privada' : 'Vídeo de YouTube' }} · {{ l.grupoNombre || 'Todos los inscritos' }} }
                       @case ('EVALUACION') { Evaluación de opción múltiple · {{ l.preguntas }} preguntas }
+                      @case ('LECTURA') { Lectura visual · {{ l.bloques?.length ?? 0 }} {{ l.bloques?.length === 1 ? 'bloque' : 'bloques' }} }
                       @default { Documento PDF }
                     }
-                    @if (l.tipo === 'VIDEO' && l.archivo) { · con PDF de apoyo }
+                    @if ((l.tipo === 'VIDEO' || l.tipo === 'LECTURA') && l.archivo) { · con PDF de apoyo }
                   </small>
                 </div>
               </div>
               @if (editable()) {
                 <div class="acciones contenido-acciones">
-                  <button type="button" class="btn btn-contorno btn-sm" [disabled]="deshabilitado() || hayFormulario()" (click)="abrirLeccion(m, l.tipo, l)">Editar</button>
+                  <button type="button" class="btn btn-contorno btn-sm" [disabled]="deshabilitado() || hayFormulario() || lecturasPendientes.has(l.id)"
+                    [title]="lecturasPendientes.has(l.id) ? 'Guarda o cancela primero los bloques de la lectura' : ''" (click)="abrirLeccion(m, l.tipo, l)">Editar</button>
                   <button type="button" class="btn btn-contorno btn-sm btn-peligro" [disabled]="deshabilitado() || hayFormulario()" (click)="eliminar('lecciones', l.id)">Eliminar</button>
                 </div>
               }
@@ -129,6 +133,18 @@
               <app-editor-evaluacion class="contenido-documento" [leccion]="l" [editable]="editable()" [bloqueado]="deshabilitado() || hayFormulario()"
                 [cargarFn]="cargarCuestionarioFn()" [guardarFn]="guardarCuestionarioFn()"
                 (ocupado)="cambiarOcupado($event)" (actualizado)="actualizado.emit($event)" (recargar)="recargar.emit()" />
+            } @else if (l.tipo === 'LECTURA') {
+              <app-editor-lectura class="contenido-documento" [leccion]="l" [moduloId]="m.id" [editable]="editable()" [bloqueado]="deshabilitado() || hayFormulario()"
+                [guardarFn]="guardarLeccionFn()" (pendiente)="marcarPendiente(l.id, $event)"
+                (ocupado)="cambiarOcupado($event)" (actualizado)="actualizado.emit($event)" (recargar)="recargar.emit()" />
+              <div class="contenido-apoyo contenido-documento">
+                <h4>Material de apoyo</h4>
+                <app-pdf-leccion [leccion]="l" [complementario]="true" [editable]="editable()" [bloqueado]="deshabilitado() || hayFormulario()"
+                  [subirArchivo]="subirArchivoFn()" [descargarArchivo]="descargarArchivoFn()"
+                  (ocupado)="cambiarOcupado($event)" (actualizado)="actualizado.emit($event)" (recargar)="recargar.emit()" />
+                <app-recursos-leccion [leccion]="l" [editable]="editable()" [bloqueado]="deshabilitado() || hayFormulario()"
+                  (ocupado)="cambiarOcupado($event)" (actualizado)="actualizado.emit($event)" />
+              </div>
             } @else {
               <app-pdf-leccion class="contenido-documento" [leccion]="l" [editable]="editable()" [bloqueado]="deshabilitado() || hayFormulario()"
                 [subirArchivo]="subirArchivoFn()" [descargarArchivo]="descargarArchivoFn()"
@@ -140,7 +156,7 @@
           }
         } @empty {
           @if (!(leccion && leccion.moduloId === m.id)) {
-            <li class="contenido-vacio">{{ editable() ? 'Este módulo todavía no tiene contenido. Agrega un vídeo, un PDF o una evaluación para empezar.' : 'Este módulo no tiene contenido.' }}</li>
+            <li class="contenido-vacio">{{ editable() ? 'Este módulo todavía no tiene contenido. Agrega un vídeo, un PDF, una lectura o una evaluación para empezar.' : 'Este módulo no tiene contenido.' }}</li>
           }
         }
         @if (leccion && leccion.id === null && leccion.moduloId === m.id) {
@@ -155,7 +171,7 @@
     @if (modulo === null) {
       <div class="tarjeta bloque temario-vacio">
         <h3>{{ editable() ? 'Tu curso todavía no tiene módulos' : 'Este curso no tiene módulos' }}</h3>
-        <p>{{ editable() ? 'Crea un módulo y agrega vídeos o documentos en el orden de aprendizaje.' : 'El docente no ha añadido módulos a este curso.' }}</p>
+        <p>{{ editable() ? 'Crea un módulo y agrega vídeos, documentos o lecturas en el orden de aprendizaje.' : 'El docente no ha añadido módulos a este curso.' }}</p>
       </div>
     }
   }
@@ -189,7 +205,7 @@
       <h3>{{ l.id === null ? 'Agregar' : 'Editar' }} {{ nombreTipo(l.tipo) }} en {{ m.titulo }}</h3>
       <fieldset class="rejilla" [disabled]="deshabilitado()">
         <label class="campo"><span>Título que verá el estudiante</span>
-          <input class="control" name="titulo" [(ngModel)]="l.titulo" required maxlength="150" [placeholder]="l.tipo === 'VIDEO' ? 'Ej. Variables y tipos de datos' : l.tipo === 'EVALUACION' ? 'Ej. Repaso del módulo 1' : 'Ej. Guía de ejercicios'" />
+          <input class="control" name="titulo" [(ngModel)]="l.titulo" required maxlength="150" [placeholder]="l.tipo === 'VIDEO' ? 'Ej. Variables y tipos de datos' : l.tipo === 'EVALUACION' ? 'Ej. Repaso del módulo 1' : l.tipo === 'LECTURA' ? 'Ej. Rutas de atención, paso a paso' : 'Ej. Guía de ejercicios'" />
           @if (p.campos()['titulo']) { <small class="error-campo" role="alert">{{ p.campos()['titulo'] }}</small> }
         </label>
         <label class="campo"><span>Posición en el módulo</span>
@@ -224,6 +240,8 @@
         }
       } @else if (l.id === null && l.tipo === 'EVALUACION') {
         <p class="texto-suave">Después de crearla escribirás aquí mismo sus preguntas: de 5 a 10, con cuatro opciones y una correcta.</p>
+      } @else if (l.id === null && l.tipo === 'LECTURA') {
+        <p class="texto-suave">Después de crearla añadirás aquí mismo sus bloques de texto, imágenes o infografías y destacados.</p>
       } @else if (l.id === null) {
         <p class="texto-suave">Después de crear el documento podrás subir el archivo PDF aquí mismo.</p>
       }

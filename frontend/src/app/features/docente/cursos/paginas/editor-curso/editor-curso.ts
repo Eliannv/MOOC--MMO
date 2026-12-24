@@ -19,6 +19,7 @@ import {
   type DatosCurso,
   type DatosLeccion,
   type DatosModulo,
+  type LeccionPrivada,
   type NivelCurso,
   esEditable,
 } from '../../../../../core/cursos/gestion-cursos.model';
@@ -30,6 +31,7 @@ import {
 } from '../../../../catalogo/catalogo.api';
 import { ContenidoApi } from '../../../../contenido/contenido.api';
 import { ArbolTemario } from '../../componentes/arbol-temario';
+import { MIN_PREGUNTAS } from '../../componentes/editor-evaluacion';
 import { FormularioFicha } from '../../componentes/formulario-ficha';
 import { PanelPublicacion } from '../../componentes/panel-publicacion';
 import { PrevisualizacionCurso } from '../../componentes/previsualizacion-curso';
@@ -53,6 +55,20 @@ function portadaUrlValida(control: AbstractControl): ValidationErrors | null {
     return ok ? null : { portadaInvalida: true };
   } catch {
     return { portadaInvalida: true };
+  }
+}
+
+/** Cada tipo de lección está completo cuando tiene su propio contenido. */
+function leccionCompleta(l: LeccionPrivada): boolean {
+  switch (l.tipo) {
+    case 'VIDEO':
+      return Boolean(l.youtubeVideoId || l.grabacionId);
+    case 'DOCUMENTO':
+      return Boolean(l.archivo);
+    case 'EVALUACION':
+      return (l.preguntas ?? 0) >= MIN_PREGUNTAS;
+    case 'LECTURA':
+      return (l.bloques?.length ?? 0) >= 1;
   }
 }
 
@@ -105,8 +121,7 @@ export class EditorCurso {
   protected readonly paso2Completo = computed(() => {
     const c = this.curso();
     if (!c || c.modulos.length === 0) return false;
-    return c.modulos.every((m) => m.lecciones.length > 0 &&
-      m.lecciones.every((l) => l.tipo === 'VIDEO' ? Boolean(l.youtubeVideoId) : Boolean(l.archivo)));
+    return c.modulos.every((m) => m.lecciones.length > 0 && m.lecciones.every(leccionCompleta));
   });
 
   protected cambiarPaso(paso: 1 | 2): void {
@@ -176,6 +191,10 @@ export class EditorCurso {
     portadaUrl: ['', [Validators.maxLength(255), portadaUrlValida]],
     objetivos: [''],
     requisitos: [''],
+    enfoques: [[] as string[]],
+    publicoObjetivo: ['', [Validators.maxLength(200)]],
+    duracionEstimadaMin: [null as number | null, [Validators.min(1), Validators.max(6000), Validators.pattern(/^\d+$/)]],
+    programa: ['', [Validators.maxLength(120)]],
   });
 
   /** Valores del formulario como señal: la previsualización se actualiza con cada tecla. */
@@ -262,6 +281,10 @@ export class EditorCurso {
           portadaUrl: '',
           objetivos: '',
           requisitos: '',
+          enfoques: [],
+          publicoObjetivo: '',
+          duracionEstimadaMin: null,
+          programa: '',
         });
       }
     } catch (error) {
@@ -287,6 +310,10 @@ export class EditorCurso {
       portadaUrl: c.portadaUrl,
       objetivos: c.objetivos.join('\n'),
       requisitos: c.requisitos.join('\n'),
+      enfoques: c.enfoques,
+      publicoObjetivo: c.publicoObjetivo ?? '',
+      duracionEstimadaMin: c.duracionEstimadaMin,
+      programa: c.programa ?? '',
     });
   }
 
@@ -309,6 +336,10 @@ export class EditorCurso {
       portadaUrl: v.portadaUrl.trim(),
       objetivos: this.lineas(v.objetivos),
       requisitos: this.lineas(v.requisitos),
+      enfoques: v.enfoques,
+      publicoObjetivo: v.publicoObjetivo.trim() || null,
+      duracionEstimadaMin: v.duracionEstimadaMin,
+      programa: v.programa.trim() || null,
     };
     const idActual = this.curso()?.id ?? null;
 

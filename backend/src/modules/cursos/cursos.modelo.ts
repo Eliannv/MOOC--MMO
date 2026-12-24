@@ -1,3 +1,5 @@
+import type { BloqueLectura } from './temario/temario.esquemas.js';
+
 export type EstadoCurso =
   | 'BORRADOR'
   | 'EN_REVISION'
@@ -18,7 +20,18 @@ export interface SuspensionCurso {
 export type TipoLeccion =
   | 'DOCUMENTO'
   | 'VIDEO'
-  | 'EVALUACION';
+  | 'EVALUACION'
+  | 'LECTURA';
+
+export type { BloqueLectura };
+
+/** Metadatos pedagógicos opcionales del curso virtual (migración 047). */
+export interface MetadatosVirtuales {
+  enfoques: string[];
+  publicoObjetivo: string | null;
+  duracionEstimadaMin: number | null;
+  programa: string | null;
+}
 
 export interface ArchivoPdf {
   id: number;
@@ -41,6 +54,8 @@ export interface LeccionPrivada {
   preguntas: number;
   /** Material descargable adicional (PDF, PPT o ZIP), en el orden en que se subió. */
   recursos: RecursoLeccion[];
+  /** Solo en una LECTURA: su contenido, en orden. */
+  bloques?: BloqueLectura[];
 }
 
 export const MAX_RECURSOS_LECCION = 5;
@@ -109,7 +124,7 @@ export interface CursoDelDocente extends CursoResumen {
   calificacion: { promedio: number | null; total: number };
 }
 
-export interface CursoDetalle {
+export interface CursoDetalle extends MetadatosVirtuales {
   /** Solo en la revisión del administrador: el curso es suyo (segregación de funciones). */
   propio?: boolean;
   id: number;

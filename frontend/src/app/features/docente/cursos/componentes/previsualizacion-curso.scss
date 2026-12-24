@@ -279,6 +279,36 @@
   }
 }
 
+.enfoques {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.datos-mmo {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  font-size: 15px;
+  overflow-wrap: anywhere;
+
+  dt,
+  dd {
+    display: inline;
+    margin: 0;
+  }
+  dt {
+    color: var(--tinta-3);
+
+    &::after {
+      content: ': ';
+    }
+  }
+}
+
 .caja-punteada {
   display: flex;
   align-items: center;
@@ -317,6 +347,11 @@
   aspect-ratio: 16 / 9;
   border-radius: var(--radio-md);
   background: var(--cabecera-oscura);
+}
+
+.lectura-previa {
+  max-height: 60vh;
+  overflow-y: auto;
 }
 
 .play {

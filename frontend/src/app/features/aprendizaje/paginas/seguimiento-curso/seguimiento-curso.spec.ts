@@ -29,13 +29,13 @@ function detalle(leccion: Record<string, unknown>): DetalleAprendizaje {
   } as unknown as DetalleAprendizaje;
 }
 
-async function montar(datos: DetalleAprendizaje, pestana?: string) {
+async function montar(datos: DetalleAprendizaje, pestana?: string, api: Record<string, unknown> = {}) {
   TestBed.configureTestingModule({
     imports: [SeguimientoCurso],
     providers: [
       provideRouter([]),
       importProvidersFrom(LucideAngularModule.pick(ICONOS)),
-      { provide: AprendizajeApi, useValue: { detalle: vi.fn().mockResolvedValue(datos) } },
+      { provide: AprendizajeApi, useValue: { detalle: vi.fn().mockResolvedValue(datos), ...api } },
       { provide: CatalogoApi, useValue: {} },
       { provide: ContenidoApi, useValue: { descargarPdf: vi.fn().mockRejectedValue(new Error('sin red')) } },
     ],
@@ -78,6 +78,39 @@ describe('Aula: seguimiento del curso', () => {
     expect(el.querySelector('.sin-materiales')?.textContent).toContain('no tiene materiales');
     expect(el.querySelector('app-recursos-estudiante')).toBeNull();
     expect(el.querySelector('.descargar-pdf')).toBeNull();
+  });
+
+  it('una LECTURA muestra sus bloques, no pide el PDF de apoyo y se completa desde el pie', async () => {
+    const guardarProgreso = vi.fn().mockResolvedValue({
+      leccionId: 10, segundosVistos: 0, completada: true, progresoPct: 100, estado: 'COMPLETADA', ultimaLeccionId: 10,
+    });
+    const fixture = await montar(detalle({
+      tipo: 'LECTURA', archivoId: 77, bloques: [{ tipo: 'texto', cuerpo: 'Texto de la lectura' }],
+    }), undefined, { guardarProgreso });
+    const el = fixture.nativeElement as HTMLElement;
+    expect(el.querySelector('app-visor-lectura')?.textContent).toContain('Texto de la lectura');
+    expect(el.querySelector('.visor')).toBeNull();
+    expect(TestBed.inject(ContenidoApi).descargarPdf).not.toHaveBeenCalled();
+    const boton = el.querySelector<HTMLButtonElement>('.pie-lectura button')!;
+    boton.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(guardarProgreso).toHaveBeenCalledWith(10, { completada: true });
+    expect(boton.textContent).toContain('Quitar completada');
+    expect(el.querySelector('.pie-lectura [role="status"]')?.textContent).toContain('Tu avance quedó guardado');
+  });
+
+  it('si no se puede guardar el avance de una LECTURA, lo dice y vuelve al estado anterior', async () => {
+    const fixture = await montar(detalle({ tipo: 'LECTURA', bloques: [] }), undefined, {
+      guardarProgreso: vi.fn().mockRejectedValue(new Error('sin red')),
+    });
+    const el = fixture.nativeElement as HTMLElement;
+    const boton = el.querySelector<HTMLButtonElement>('.pie-lectura button')!;
+    boton.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(el.querySelector('.pie-lectura [role="alert"]')?.textContent).toContain('Guardar el avance');
+    expect(boton.textContent).toContain('Marcar completada');
   });
 
   it('las flechas del teclado recorren las pestañas y actualizan ?pestana=', async () => {

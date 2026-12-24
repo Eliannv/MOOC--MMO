@@ -58,7 +58,7 @@ describe('categorías del administrador', () => {
     nombre.value = 'Música';
     nombre.dispatchEvent(new Event('input'));
     const radio = el.querySelector<HTMLInputElement>('input[name="icono"][aria-label="Música"]')!;
-    expect(el.querySelectorAll('input[name="icono"]').length).toBe(22);
+    expect(el.querySelectorAll('input[name="icono"]').length).toBe(26);
     radio.click();
     await estable(fixture);
     boton(el.querySelector('app-modal')!, 'Crear categoría').click();

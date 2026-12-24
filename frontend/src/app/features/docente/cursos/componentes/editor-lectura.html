@@ -1,0 +1,136 @@
+@if (!editable()) {
+  <app-visor-lectura [bloques]="leccion().bloques ?? []" [titulo]="leccion().titulo" />
+} @else {
+  <div class="editor">
+    <div class="editor-resumen">
+      <div class="resumen-texto">
+        <p>
+          @if (leccion().bloques?.length; as total) {
+            <strong>{{ total }} {{ total === 1 ? 'bloque' : 'bloques' }}</strong>
+          } @else {
+            Todavía no tiene contenido.
+          }
+        </p>
+        <app-info-ayuda etiqueta="Ayuda: cómo armar una lectura" [tamano]="16">
+          <li>Combina hasta <strong>{{ maximo }} bloques</strong> de texto, imagen y destacado en el orden en que se leerán.</li>
+          <li>Empieza una línea con <strong>«- »</strong> para convertirla en viñeta.</li>
+          <li>Las imágenes se amplían al pulsarlas: sirven para infografías y mapas conceptuales.</li>
+        </app-info-ayuda>
+      </div>
+      @if (!abierto()) {
+        <button type="button" class="btn btn-contorno btn-sm" [disabled]="bloqueado()" (click)="abrir()">
+          {{ leccion().bloques?.length ? 'Editar contenido' : 'Añadir contenido' }}
+        </button>
+      }
+    </div>
+
+    @if (p.error()) {
+      <div class="mensaje error" role="alert">
+        <p>{{ p.error() }}</p>
+        @if (p.requiereRecarga()) {
+          <button type="button" class="btn btn-contorno btn-sm" (click)="recargar.emit()">Actualizar curso</button>
+        }
+      </div>
+    }
+    @if (p.exito()) { <p class="mensaje exito" role="status">{{ p.exito() }}</p> }
+
+    @if (abierto()) {
+      <form class="formulario" (submit)="$event.preventDefault(); guardar()" novalidate>
+        @if (enPrevia()) {
+          <app-visor-lectura class="hoja" [bloques]="previa()" [titulo]="leccion().titulo" />
+        } @else {
+          <fieldset class="piezas" [disabled]="bloqueado() || p.ocupada()">
+            <legend>Bloques de «{{ leccion().titulo }}»</legend>
+            @for (b of bloques(); track b.clave; let i = $index, primero = $first, ultimo = $last) {
+              <fieldset class="pieza" [id]="idBloque(b.clave)">
+                <legend>{{ i + 1 }}. {{ nombres[b.tipo] }}</legend>
+                <div class="pieza-acciones">
+                  <button #subirBloque type="button" class="btn btn-contorno btn-sm btn-icono" [attr.aria-disabled]="primero"
+                    [attr.aria-label]="'Subir el bloque ' + (i + 1)" (click)="mover(i, -1, subirBloque)">↑</button>
+                  <button #bajarBloque type="button" class="btn btn-contorno btn-sm btn-icono" [attr.aria-disabled]="ultimo"
+                    [attr.aria-label]="'Bajar el bloque ' + (i + 1)" (click)="mover(i, 1, bajarBloque)">↓</button>
+                  <button type="button" class="btn btn-contorno btn-sm btn-peligro" [disabled]="subiendo() === b.clave"
+                    [attr.aria-label]="'Eliminar el bloque ' + (i + 1)" (click)="quitar(i)">Eliminar</button>
+                </div>
+
+                @if (b.tipo === 'imagen') {
+                  <div class="origen">
+                    @if (b.url) { <img class="miniatura" [src]="b.url" alt="" /> }
+                    <label class="btn btn-contorno btn-sm">
+                      <lucide-icon name="upload" [size]="16" aria-hidden="true" />
+                      {{ subiendo() === b.clave ? 'Subiendo…' : b.url ? 'Cambiar imagen' : 'Subir imagen' }}
+                      <input type="file" class="visualmente-oculto" accept="image/jpeg,image/png,image/webp"
+                        [disabled]="subiendo() !== null" (change)="subir(b.clave, $event)" />
+                    </label>
+                    <small>JPG, PNG o WebP, máx. 2 MB</small>
+                  </div>
+                  <label class="campo"><span>O pega el enlace de la imagen</span>
+                    <input class="control" inputmode="url" autocomplete="off" spellcheck="false" maxlength="500" placeholder="https://… o /img/…"
+                      [value]="b.url" [attr.aria-invalid]="!!error(i, 'url')" (change)="editar(b.clave, 'url', $event)" />
+                    @if (error(i, 'url'); as e) { <small class="error-campo" role="alert">{{ e }}</small> }
+                  </label>
+                  <label class="campo"><span>Texto alternativo (obligatorio)</span>
+                    <input class="control" maxlength="200" placeholder="Qué muestra la imagen, para lectores de pantalla…"
+                      [value]="b.alt" [attr.aria-invalid]="!!error(i, 'alt')" (input)="editar(b.clave, 'alt', $event)" />
+                    @if (error(i, 'alt'); as e) { <small class="error-campo" role="alert">{{ e }}</small> }
+                  </label>
+                  <label class="campo"><span>Pie de imagen (opcional)</span>
+                    <input class="control" maxlength="200" [value]="b.pie" [attr.aria-invalid]="!!error(i, 'pie')" (input)="editar(b.clave, 'pie', $event)" />
+                    @if (error(i, 'pie'); as e) { <small class="error-campo" role="alert">{{ e }}</small> }
+                  </label>
+                  <label class="campo"><span>Explicación debajo (opcional)</span>
+                    <textarea class="control" rows="3" maxlength="2000" [value]="b.explicacion" [attr.aria-invalid]="!!error(i, 'explicacion')"
+                      (input)="editar(b.clave, 'explicacion', $event)"></textarea>
+                    @if (error(i, 'explicacion'); as e) { <small class="error-campo" role="alert">{{ e }}</small> }
+                  </label>
+                } @else {
+                  @let limite = b.tipo === 'texto' ? 4000 : 1500;
+                  @if (b.tipo === 'destacado') {
+                    <label class="campo"><span>Estilo</span>
+                      <select class="control" [value]="b.estilo" (change)="editar(b.clave, 'estilo', $event)">
+                        <option value="neutro">Nota / Recuerda</option>
+                        <option value="practica">Caso / Práctica</option>
+                      </select>
+                    </label>
+                  }
+                  <label class="campo"><span>Título (opcional)</span>
+                    <input class="control" [maxLength]="b.tipo === 'texto' ? 160 : 140" [value]="b.titulo" [attr.aria-invalid]="!!error(i, 'titulo')"
+                      (input)="editar(b.clave, 'titulo', $event)" />
+                    @if (error(i, 'titulo'); as e) { <small class="error-campo" role="alert">{{ e }}</small> }
+                  </label>
+                  <label class="campo"><span>Texto</span>
+                    <textarea class="control" [rows]="b.tipo === 'texto' ? 6 : 3" [maxLength]="limite" [value]="b.cuerpo"
+                      [attr.aria-invalid]="!!error(i, 'cuerpo')" (input)="editar(b.clave, 'cuerpo', $event)"></textarea>
+                    <small class="num">Usa «- » al inicio de una línea para hacer viñetas · {{ b.cuerpo.length }}/{{ limite }}</small>
+                    @if (error(i, 'cuerpo'); as e) { <small class="error-campo" role="alert">{{ e }}</small> }
+                  </label>
+                }
+              </fieldset>
+            } @empty {
+              <p class="sin-bloques">Añade el primer bloque para empezar la lectura.</p>
+            }
+          </fieldset>
+        }
+
+        <div class="acciones" role="group" aria-label="Añadir un bloque">
+          @for (t of tipos; track t) {
+            <button type="button" class="btn btn-contorno btn-sm" [disabled]="bloqueado() || p.ocupada() || bloques().length >= maximo" (click)="agregar(t)">
+              + {{ nombres[t] }}
+            </button>
+          }
+          <small class="num">{{ bloques().length }}/{{ maximo }}</small>
+        </div>
+        <div class="acciones">
+          <button type="submit" class="btn btn-primario" [disabled]="bloqueado() || p.ocupada() || subiendo() !== null">
+            {{ p.ocupada() ? 'Guardando…' : 'Guardar lectura' }}
+          </button>
+          <button type="button" class="btn btn-contorno" [attr.aria-pressed]="enPrevia()" (click)="enPrevia.set(!enPrevia())">
+            <lucide-icon name="eye" [size]="16" aria-hidden="true" />
+            Vista previa
+          </button>
+          <button type="button" class="btn btn-contorno" [disabled]="p.ocupada() || subiendo() !== null" (click)="cerrar()">Cancelar</button>
+        </div>
+      </form>
+    }
+  </div>
+}

@@ -1,6 +1,8 @@
+import type { MetadatosVirtuales } from '../cursos/index.js';
+
 export type NivelCurso = 'PRINCIPIANTE' | 'INTERMEDIO' | 'AVANZADO';
 export type OrdenCatalogo = 'recientes' | 'populares' | 'az';
-export type TipoLeccionPublica = 'VIDEO' | 'DOCUMENTO' | 'EVALUACION';
+export type TipoLeccionPublica = 'VIDEO' | 'DOCUMENTO' | 'EVALUACION' | 'LECTURA';
 
 export interface FiltrosPublicos {
   q?: string | undefined;
@@ -68,7 +70,7 @@ export interface CalificacionCurso {
   total: number;
 }
 
-export interface CursoPublicoDetalle extends CursoPublico {
+export interface CursoPublicoDetalle extends CursoPublico, MetadatosVirtuales {
   descripcion: string;
   docenteBio: string | null;
   instructor: InstructorPublico;

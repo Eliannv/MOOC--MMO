@@ -1,4 +1,5 @@
 import { consultar } from '../../shared/database/pool.js';
+import type { MetadatosVirtuales } from '../cursos/index.js';
 import type {
   CalificacionCurso,
   CategoriaPublica,
@@ -210,10 +211,13 @@ export const catalogoRepository = {
     return { filas: rows, total: conteo.rows[0]?.total ?? 0 };
   },
 
-  async detallePublico(id: number): Promise<CursoFila | null> {
+  async detallePublico(id: number): Promise<(CursoFila & MetadatosVirtuales) | null> {
     const pre = (await tieneVistasCatalogo()) ? '' : CTE_CURSO;
-    const { rows } = await consultar<CursoFila>(
-      `${pre} SELECT ${CAMPOS_CURSO} FROM catalogo_curso c WHERE c.id = $1`,
+    // Los metadatos (047) solo se muestran en la ficha: se leen de la tabla sin ampliar la vista del listado.
+    const { rows } = await consultar<CursoFila & MetadatosVirtuales>(
+      `${pre} SELECT ${CAMPOS_CURSO}, t.enfoques, t.publico_objetivo AS "publicoObjetivo",
+              t.duracion_estimada_min AS "duracionEstimadaMin", t.programa
+         FROM catalogo_curso c JOIN curso t ON t.id_curso = c.id WHERE c.id = $1`,
       [id],
     );
     return rows[0] ?? null;

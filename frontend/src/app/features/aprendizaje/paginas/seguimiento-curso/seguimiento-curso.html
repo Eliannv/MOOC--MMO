@@ -26,7 +26,7 @@
     [progresoPct]="d.inscripcion.progresoPct" [completadas]="d.leccionesCompletadas" [total]="d.totalLecciones" />
   <div class="aula-principal">
     <div class="escenario" [class.escenario-documento]="l.tipo !== 'VIDEO'"
-      [class.escenario-evaluacion]="l.tipo === 'EVALUACION'">
+      [class.escenario-evaluacion]="l.tipo === 'EVALUACION' || l.tipo === 'LECTURA'" [class.escenario-lectura]="l.tipo === 'LECTURA'">
       @if (!sidebarAbierto()) {
       <button type="button" class="btn-abrir-sidebar-flotante" (click)="alternarSidebar()"
         aria-label="Mostrar contenido del curso" title="Mostrar contenido del curso">
@@ -69,6 +69,17 @@
           [siguienteRuta]="siguiente() ? ruta(siguiente()!) : null"
           (calificada)="aplicarIntento($event)" />
         }
+        } @else if (l.tipo === 'LECTURA') {
+        <app-visor-lectura class="hoja" [bloques]="l.bloques ?? []" [titulo]="l.titulo" />
+        <div class="pie-lectura">
+          <p class="texto-verde" role="status">{{ confirmacion() }}</p>
+          @if (errorProgreso()) { <p class="texto-rojo" role="alert">{{ errorProgreso() }}</p> }
+          <button type="button" class="btn" [class.btn-primario]="!l.progreso.completada" [class.btn-contorno]="l.progreso.completada"
+            [disabled]="guardando()" (click)="alternarCompletada(l, $event)">
+            <lucide-icon name="check" [size]="18" aria-hidden="true" />
+            {{ l.progreso.completada ? 'Quitar completada' : 'Marcar completada' }}
+          </button>
+        </div>
         } @else {
         <div class="visor">
           @if (cargandoPdf()) {

@@ -23,6 +23,7 @@ describe('ficha del curso · portada subida', () => {
       titulo: new FormControl('Curso'), subtitulo: new FormControl(''), descripcion: new FormControl(''),
       categoriaId: new FormControl(1), nivel: new FormControl('PRINCIPIANTE'), portadaUrl: new FormControl(''),
       objetivos: new FormControl(''), requisitos: new FormControl(''),
+      enfoques: new FormControl<string[]>([]), publicoObjetivo: new FormControl(''), duracionEstimadaMin: new FormControl(null), programa: new FormControl(''),
     });
     const f = TestBed.createComponent(FormularioFicha);
     f.componentRef.setInput('form', form);
@@ -76,6 +77,7 @@ describe('ficha del curso · objetivos y requisitos dinámicos', () => {
       titulo: new FormControl('Curso'), subtitulo: new FormControl(''), descripcion: new FormControl(''),
       categoriaId: new FormControl(1), nivel: new FormControl('PRINCIPIANTE'), portadaUrl: new FormControl(''),
       objetivos: new FormControl(objetivos), requisitos: new FormControl(requisitos),
+      enfoques: new FormControl<string[]>([]), publicoObjetivo: new FormControl(''), duracionEstimadaMin: new FormControl(null), programa: new FormControl(''),
     });
     const f = TestBed.createComponent(FormularioFicha);
     f.componentRef.setInput('form', form);
@@ -150,5 +152,71 @@ describe('ficha del curso · objetivos y requisitos dinámicos', () => {
     f.detectChanges();
     expect(filas('Objetivo').map((i) => i.value)).toEqual(['A', 'B', 'C']);
     expect(filas('Requisito').map((i) => i.value)).toEqual(['R1', 'R2']);
+  });
+});
+
+describe('ficha del curso · enfoque pedagógico MMO', () => {
+  function montar(enfoques: string[] = []) {
+    TestBed.configureTestingModule({
+      providers: [
+        { provide: DocenteCursosApi, useValue: {} },
+        { provide: LUCIDE_ICONS, multi: true, useValue: new LucideIconProvider(ICONOS) },
+      ],
+    });
+    const form = new FormGroup({
+      titulo: new FormControl('Curso'), subtitulo: new FormControl(''), descripcion: new FormControl(''),
+      categoriaId: new FormControl(1), nivel: new FormControl('PRINCIPIANTE'), portadaUrl: new FormControl(''),
+      objetivos: new FormControl(''), requisitos: new FormControl(''),
+      enfoques: new FormControl(enfoques), publicoObjetivo: new FormControl(''), duracionEstimadaMin: new FormControl(null), programa: new FormControl(''),
+    });
+    const f = TestBed.createComponent(FormularioFicha);
+    f.componentRef.setInput('form', form);
+    f.componentRef.setInput('editable', true);
+    const cambio = vi.fn();
+    f.componentInstance.cambio.subscribe(cambio);
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    const chips = () => [...el.querySelectorAll<HTMLButtonElement>('.chips-enfoque button')];
+    const chip = (texto: string) => chips().find((c) => c.textContent?.trim() === texto)!;
+    const anadir = (texto: string) => {
+      const campo = el.querySelector<HTMLInputElement>('.enfoque-propio input')!;
+      campo.value = texto;
+      campo.dispatchEvent(new Event('input', { bubbles: true }));
+      campo.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+      f.detectChanges();
+    };
+    return { f, form, cambio, el, chips, chip, anadir };
+  }
+
+  it('un clic elige o quita un enfoque sugerido y marca la ficha como modificada', () => {
+    const { f, form, cambio, chip } = montar();
+    chip('Género').click();
+    f.detectChanges();
+    expect(form.value.enfoques).toEqual(['Género']);
+    expect(chip('Género').getAttribute('aria-pressed')).toBe('true');
+    expect(cambio).toHaveBeenCalledTimes(1);
+    chip('Género').click();
+    expect(form.value.enfoques).toEqual([]);
+  });
+
+  it('añade etiquetas propias sin duplicar y avisa si son demasiado cortas', () => {
+    const { form, cambio, el, anadir } = montar();
+    anadir('x');
+    expect(el.textContent).toContain('Escribe al menos 2 caracteres.');
+    expect(cambio).not.toHaveBeenCalled();
+    anadir(' Autonomía económica ');
+    anadir('AUTONOMÍA ECONÓMICA');
+    anadir('derechos');
+    expect(form.value.enfoques).toEqual(['Autonomía económica', 'Derechos']);
+  });
+
+  it('con 8 enfoques no deja elegir más, pero sí quitar', () => {
+    const propios = Array.from({ length: 8 }, (_, i) => `Enfoque ${i}`);
+    const { form, el, chip, anadir } = montar(propios);
+    expect(chip('Derechos').disabled).toBe(true);
+    expect(chip('Enfoque 0').disabled).toBe(false);
+    anadir('Uno más');
+    expect(el.textContent).toContain('Puedes elegir hasta 8 enfoques.');
+    expect(form.value.enfoques).toHaveLength(8);
   });
 });

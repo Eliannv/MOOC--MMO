@@ -12,8 +12,9 @@ import { iniciarServidor, type Servidor } from '../ayudas/servidor.js';
 import { fabricaCuentas, limpiarMarca, type Cuenta } from '../ayudas/sesiones.js';
 
 // Claves de CursoDetalle en orden. Sprint 4 (034): `suspension` (null salvo SUSPENDIDO) se añadió a propósito.
+// Bloque 3 (047): los cuatro metadatos virtuales, también.
 const CLAVES_DETALLE = ['id', 'titulo', 'subtitulo', 'descripcion', 'categoriaId', 'categoriaNombre', 'nivel', 'portadaUrl',
-  'objetivos', 'requisitos', 'estado', 'motivoRechazo', 'suspension', 'docente', 'modulos', 'validacion'];
+  'objetivos', 'requisitos', 'enfoques', 'publicoObjetivo', 'duracionEstimadaMin', 'programa', 'estado', 'motivoRechazo', 'suspension', 'docente', 'modulos', 'validacion'];
 
 const marca = crearMarca('car_cur');
 const pdfDir = carpetaPdfPropia();

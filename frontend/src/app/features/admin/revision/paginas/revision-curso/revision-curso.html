@@ -109,6 +109,20 @@
                 <li class="vacio">Sin requisitos.</li>
               }
             </ul>
+
+            @if (previa().enfoques.length || datosMmo().length) {
+              <h2 class="titulo-bloque">Enfoque pedagógico MMO</h2>
+              @if (previa().enfoques.length) {
+                <ul class="enfoques" aria-label="Enfoques transversales">
+                  @for (e of previa().enfoques; track e) { <li class="chip">{{ e }}</li> }
+                </ul>
+              }
+              @if (datosMmo().length) {
+                <dl class="datos-mmo">
+                  @for (d of datosMmo(); track d.etiqueta) { <div><dt>{{ d.etiqueta }}</dt><dd>{{ d.valor }}</dd></div> }
+                </dl>
+              }
+            }
           </div>
 
           <div class="panel-pestana" role="tabpanel" id="panel-temario" aria-labelledby="tab-temario" tabindex="0" [hidden]="pestana() !== 'temario'">
@@ -297,6 +311,10 @@
           [portadaUrl]="previa().portadaUrl"
           [objetivos]="previa().objetivos"
           [requisitos]="previa().requisitos"
+          [enfoques]="previa().enfoques"
+          [publicoObjetivo]="previa().publicoObjetivo"
+          [duracionEstimadaMin]="previa().duracionEstimadaMin"
+          [programa]="previa().programa"
           [docenteNombre]="c.docente"
           [curso]="c"
         />

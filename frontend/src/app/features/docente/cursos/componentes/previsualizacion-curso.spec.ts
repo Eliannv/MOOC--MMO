@@ -63,6 +63,21 @@ describe('previsualización del curso', () => {
     expect(el.querySelector('.hero')).not.toBeNull();
   });
 
+  it('muestra los metadatos MMO solo cuando tienen valor', () => {
+    expect(crear().el.textContent).not.toContain('Enfoque del curso');
+    TestBed.resetTestingModule();
+    const { el } = crear({ enfoques: ['Género'], publicoObjetivo: 'Emprendedoras', duracionEstimadaMin: 90 });
+    expect(el.querySelector('.enfoques')?.textContent).toContain('Género');
+    expect([...el.querySelectorAll('.datos-mmo > div')].map((d) => d.textContent)).toEqual(['Dirigido aEmprendedoras', 'Duración estimada1 h 30 min']);
+  });
+
+  it('una LECTURA se ve con sus bloques en lugar del reproductor', () => {
+    const lectura = { id: 12, titulo: 'Rutas', orden: 1, tipo: 'LECTURA', bloques: [{ tipo: 'texto', cuerpo: 'Texto de la lectura' }] };
+    const { el } = crear({ curso: { modulos: [{ id: 1, titulo: 'M', orden: 1, lecciones: [lectura] }] }, pestanaInicial: 'clases' });
+    expect(el.querySelector('app-visor-lectura')?.textContent).toContain('Texto de la lectura');
+    expect(el.querySelector('.reproductor')).toBeNull();
+  });
+
   it('la vista interna sin módulos muestra un estado vacío limpio', () => {
     const { el } = crear({ pestanaInicial: 'clases' });
     expect(el.querySelector('.vacia-clases')).not.toBeNull();

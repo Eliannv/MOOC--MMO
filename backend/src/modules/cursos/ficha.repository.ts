@@ -9,9 +9,10 @@ import type {
   CursoResumen,
   CursoRevision,
   EstadoRevision,
+  MetadatosVirtuales,
 } from './cursos.modelo.js';
 
-export interface BasePrivada extends ContextoCurso {
+export interface BasePrivada extends ContextoCurso, MetadatosVirtuales {
   titulo: string;
   subtitulo: string;
   descripcion: string;
@@ -134,7 +135,7 @@ export const fichaRepository = {
       portadaUrl: string;
       objetivos: string[];
       requisitos: string[];
-    },
+    } & MetadatosVirtuales,
   ): Promise<number> {
     const { rows } = await cliente.query<{
       id: number;
@@ -150,11 +151,16 @@ export const fichaRepository = {
           portada_url,
           objetivos,
           requisitos,
+          enfoques,
+          publico_objetivo,
+          duracion_estimada_min,
+          programa,
           estado
         )
         VALUES (
           $1, $2, $3, $4, $5,
           $6, $7, $8::text[], $9::text[],
+          $10::text[], $11, $12, $13,
           'BORRADOR'
         )
         RETURNING id_curso AS id
@@ -169,6 +175,10 @@ export const fichaRepository = {
         datos.portadaUrl,
         datos.objetivos,
         datos.requisitos,
+        datos.enfoques,
+        datos.publicoObjetivo,
+        datos.duracionEstimadaMin,
+        datos.programa,
       ],
     );
 
@@ -187,7 +197,7 @@ export const fichaRepository = {
       portadaUrl: string;
       objetivos: string[];
       requisitos: string[];
-    },
+    } & MetadatosVirtuales,
   ): Promise<void> {
     await cliente.query(
       `
@@ -200,7 +210,11 @@ export const fichaRepository = {
           nivel = $6,
           portada_url = $7,
           objetivos = $8::text[],
-          requisitos = $9::text[]
+          requisitos = $9::text[],
+          enfoques = $10::text[],
+          publico_objetivo = $11,
+          duracion_estimada_min = $12,
+          programa = $13
         WHERE id_curso = $1
       `,
       [
@@ -213,6 +227,10 @@ export const fichaRepository = {
         datos.portadaUrl,
         datos.objetivos,
         datos.requisitos,
+        datos.enfoques,
+        datos.publicoObjetivo,
+        datos.duracionEstimadaMin,
+        datos.programa,
       ],
     );
   },
@@ -350,6 +368,10 @@ export const fichaRepository = {
 
           c.objetivos,
           c.requisitos,
+          c.enfoques,
+          c.publico_objetivo AS "publicoObjetivo",
+          c.duracion_estimada_min AS "duracionEstimadaMin",
+          c.programa,
           c.motivo_rechazo AS "motivoRechazo",
           c.suspendido_en AS "suspendidoEn",
           c.motivo_suspension AS "motivoSuspension",

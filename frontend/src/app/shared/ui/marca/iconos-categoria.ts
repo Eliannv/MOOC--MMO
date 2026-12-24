@@ -31,6 +31,10 @@ export const ICONOS_CATEGORIA: Readonly<Record<IconoCategoria, string>> = {
   database: 'Base de datos',
   cpu: 'Procesador',
   wrench: 'Llave inglesa',
+  award: 'Medalla',
+  'shield-check': 'Escudo de protección',
+  users: 'Grupo de personas',
+  lock: 'Candado',
 };
 
 export const LISTA_ICONOS_CATEGORIA = Object.keys(ICONOS_CATEGORIA) as IconoCategoria[];

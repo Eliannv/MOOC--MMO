@@ -275,6 +275,11 @@
   margin: 10px 0 0 40px;
 }
 
+// Material de apoyo de una lectura: misma caja que en el vídeo, debajo del editor.
+.contenido-apoyo.contenido-documento {
+  display: grid;
+}
+
 .contenido-vacio {
   padding: 18px;
   color: var(--tinta-2);

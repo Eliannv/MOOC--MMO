@@ -3,6 +3,7 @@ import type { PoolClient } from 'pg';
 import { consultar } from '../../../shared/database/pool.js';
 
 import type {
+  BloqueLectura,
   ContextoLeccion,
   RecursoLeccion,
   TipoLeccion,
@@ -23,6 +24,7 @@ export interface FilaTemario {
   grupoId: number | null;
   grupoNombre: string | null;
   preguntas: number;
+  bloques: BloqueLectura[] | null;
 
   archivoId: number | null;
   archivoTipo: string | null;
@@ -285,11 +287,12 @@ export const temarioRepository = {
     youtubeVideoId: string | null,
   ): Promise<number> {
     const { rows } = await cliente.query<{ id: number }>(
-      `INSERT INTO leccion (id_modulo, titulo, orden, tipo, youtube_video_id, id_grupo, id_grabacion)
-       VALUES ($1, $2, $3, $4, $5, $6, $7)
+      `INSERT INTO leccion (id_modulo, titulo, orden, tipo, youtube_video_id, id_grupo, id_grabacion, bloques)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb)
        RETURNING id_leccion AS id`,
       [idModulo, datos.titulo, datos.orden, datos.tipo, youtubeVideoId, datos.tipo === 'VIDEO' ? datos.grupoId ?? null : null,
-        datos.tipo === 'VIDEO' ? datos.grabacionId ?? null : null],
+        datos.tipo === 'VIDEO' ? datos.grabacionId ?? null : null,
+        JSON.stringify(datos.tipo === 'LECTURA' ? datos.bloques ?? [] : [])],
     );
 
     return rows[0]!.id;
@@ -338,6 +341,8 @@ export const temarioRepository = {
             orden = $4,
             youtube_video_id = $6, id_grabacion = $7,
             id_grupo = CASE WHEN $8::boolean THEN $9::integer ELSE id_grupo END,
+            -- Omitir los bloques conserva los guardados (p. ej. al cambiar solo el título o el orden).
+            bloques = COALESCE($10::jsonb, bloques),
             -- Sin vistas previas: el contenido solo se ve tras inscribirse.
             vista_previa = FALSE
         WHERE id_leccion = $1
@@ -354,6 +359,7 @@ export const temarioRepository = {
         datos.tipo === 'VIDEO' ? datos.grabacionId ?? null : null,
         datos.tipo === 'VIDEO' && datos.grupoId !== undefined,
         datos.tipo === 'VIDEO' ? datos.grupoId ?? null : null,
+        datos.tipo === 'LECTURA' && datos.bloques ? JSON.stringify(datos.bloques) : null,
       ],
     );
 
@@ -463,6 +469,7 @@ export const temarioRepository = {
              FROM evaluacion e
              JOIN pregunta p ON p.id_evaluacion = e.id_evaluacion
             WHERE e.id_leccion = l.id_leccion) AS preguntas,
+          l.bloques,
 
           a.id_archivo AS "archivoId",
           a.tipo AS "archivoTipo",
@@ -498,7 +505,7 @@ export const temarioRepository = {
         UPDATE leccion l
         SET id_archivo = $1
         WHERE l.id_leccion = $2
-          AND l.tipo IN ('DOCUMENTO', 'VIDEO')
+          AND l.tipo IN ('DOCUMENTO', 'VIDEO', 'LECTURA')
           AND EXISTS (
             SELECT 1
             FROM modulo m

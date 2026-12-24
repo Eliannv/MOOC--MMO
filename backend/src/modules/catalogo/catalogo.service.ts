@@ -117,6 +117,10 @@ export const catalogoService = {
       calificacion,
       objetivos: fila.objetivos,
       requisitos: fila.requisitos,
+      enfoques: fila.enfoques,
+      publicoObjetivo: fila.publicoObjetivo,
+      duracionEstimadaMin: fila.duracionEstimadaMin,
+      programa: fila.programa,
       temario: ordenarTemario(temario),
     };
   },

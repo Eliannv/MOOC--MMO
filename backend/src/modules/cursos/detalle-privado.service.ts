@@ -19,21 +19,21 @@ import { MENSAJES, politicaCurso } from './politica-curso.js';
 import { MAX_PREGUNTAS, MIN_PREGUNTAS } from './temario/temario.esquemas.js';
 import { temarioRepository } from './temario/temario.repository.js';
 
-/** El PDF es el contenido de un DOCUMENTO o el material de apoyo de un VIDEO. */
-const TIPOS_CON_PDF: ReadonlySet<string> = new Set(['DOCUMENTO', 'VIDEO']);
+/** El PDF es el contenido de un DOCUMENTO o el material de apoyo de un VIDEO o una LECTURA. */
+const TIPOS_CON_PDF: ReadonlySet<string> = new Set(['DOCUMENTO', 'VIDEO', 'LECTURA']);
 
 function exigirEdicionLeccion(contexto: ContextoLeccion, usuario: UsuarioSesion): void {
   politicaCurso.exigirRol(usuario, 'DOCENTE');
   politicaCurso.exigirEditable(contexto, usuario, MENSAJES.archivoDeLeccion);
 
   if (!TIPOS_CON_PDF.has(contexto.tipoLeccion)) {
-    throw AppError.solicitudInvalida('Solo las lecciones DOCUMENTO o VIDEO admiten este PDF.');
+    throw AppError.solicitudInvalida('Solo las lecciones DOCUMENTO, VIDEO o LECTURA admiten este PDF.');
   }
 }
 
 const leccionDisponible = (l: CursoDetalle['modulos'][number]['lecciones'][number]): boolean =>
   (l.tipo === 'VIDEO' && !!(l.youtubeVideoId || l.grabacionId)) || (l.tipo === 'DOCUMENTO' && l.archivo !== null)
-  || (l.tipo === 'EVALUACION' && l.preguntas >= MIN_PREGUNTAS);
+  || (l.tipo === 'EVALUACION' && l.preguntas >= MIN_PREGUNTAS) || (l.tipo === 'LECTURA' && !!l.bloques?.length);
 
 /** Lo que un curso publicado no puede perder: su ficha completa y al menos un contenido disponible. */
 function problemasDePublicado(c: CursoDetalle): ProblemaCurso[] {
@@ -164,6 +164,8 @@ export function comprobarCompletitud(
         agregar(prefijo + '.youtubeUrl', 'Añade un enlace válido de YouTube para ' + l.titulo + '.');
       } else if (l.tipo === 'EVALUACION' && l.preguntas < MIN_PREGUNTAS) {
         agregar(prefijo + '.preguntas', `Añade entre ${MIN_PREGUNTAS} y ${MAX_PREGUNTAS} preguntas a ${l.titulo}.`);
+      } else if (l.tipo === 'LECTURA' && !l.bloques?.length) {
+        agregar(prefijo + '.bloques', 'Añade al menos un bloque de contenido a ' + l.titulo + '.');
       }
     }
   }
@@ -223,6 +225,7 @@ export async function detallePrivado(
       youtubeVideoId: fila.leccionTipo === 'VIDEO' ? fila.youtubeVideoId : null,
       preguntas: fila.leccionTipo === 'EVALUACION' ? fila.preguntas : 0,
       recursos: recursos.filter((r) => r.leccionId === fila.leccionId).map(({ leccionId: _, ...r }) => r),
+      ...(fila.leccionTipo === 'LECTURA' ? { bloques: fila.bloques ?? [] } : {}),
     });
 
     if (fila.leccionTipo === 'DOCUMENTO' && archivo && fila.archivoRuta) {
@@ -247,6 +250,10 @@ export async function detallePrivado(
     portadaUrl: base.portadaUrl,
     objetivos: base.objetivos ?? [],
     requisitos: base.requisitos ?? [],
+    enfoques: base.enfoques,
+    publicoObjetivo: base.publicoObjetivo,
+    duracionEstimadaMin: base.duracionEstimadaMin,
+    programa: base.programa,
     estado: base.estado,
     motivoRechazo: base.motivoRechazo,
     suspension: base.suspendidoEn && base.motivoSuspension

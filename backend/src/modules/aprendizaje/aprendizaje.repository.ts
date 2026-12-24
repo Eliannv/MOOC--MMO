@@ -1,6 +1,6 @@
 import type { PoolClient } from 'pg';
 import { consultar } from '../../shared/database/pool.js';
-import type { EstadoInscripcion, FichaCursoAprendizaje, RecursoAprendizaje, TipoLeccionAprendizaje } from './aprendizaje.modelo.js';
+import type { EstadoInscripcion, FichaCursoAprendizaje, LeccionAprendizaje, RecursoAprendizaje, TipoLeccionAprendizaje } from './aprendizaje.modelo.js';
 
 export interface FilaInscripcion {
   id: number;
@@ -38,6 +38,7 @@ export interface FilaLeccion {
   youtubeVideoId: string | null;
   grabacionId: string | null;
   evaluacionId: number | null;
+  bloques: LeccionAprendizaje['bloques'] | null;
   segundosVistos: number | null;
   completada: boolean | null;
 }
@@ -66,7 +67,7 @@ const CAMPOS_INSCRIPCION = `
   i.inscrito_en AS "inscritoEn", i.completado_en AS "completadoEn"`;
 
 // Un curso publicado se edita sin volver a revisión: el estudiante solo ve y cuenta lo que ya está listo
-// (un vídeo con su ID, un documento con su PDF o una evaluación con al menos 5 preguntas),
+// (un vídeo con su ID, un documento con su PDF, una evaluación con al menos 5 preguntas o una lectura con algún bloque),
 // nunca un contenido a medio preparar.
 function asignada(inscripcion: string): string {
   return `EXISTS (SELECT 1 FROM leccion_asignada v WHERE v.id_inscripcion=${inscripcion} AND v.id_leccion=l.id_leccion)`;
@@ -182,7 +183,7 @@ export const aprendizajeRepository = {
       `SELECT m.id_modulo AS "moduloId", m.orden AS "moduloOrden", m.titulo AS "moduloTitulo",
               l.id_leccion AS id, l.orden, l.titulo, l.tipo,
               a.id_archivo AS "archivoId", l.youtube_video_id AS "youtubeVideoId", l.id_grabacion AS "grabacionId",
-              e.id_evaluacion AS "evaluacionId",
+              e.id_evaluacion AS "evaluacionId", l.bloques,
               pl.segundos_vistos AS "segundosVistos", pl.completada
          FROM modulo m
          LEFT JOIN leccion l ON l.id_modulo = m.id_modulo AND ${asignada('$1')}

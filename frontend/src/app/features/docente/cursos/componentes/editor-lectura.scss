@@ -1,0 +1,139 @@
+@use '../../../../shared/estilos/cursos';
+
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--suelo);
+}
+
+.editor-resumen {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  p {
+    color: var(--tinta-2);
+  }
+  .btn {
+    flex: none;
+  }
+}
+
+.resumen-texto {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+}
+
+.formulario,
+.piezas,
+.pieza {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.piezas > legend {
+  margin-bottom: 8px;
+  font-weight: 700;
+}
+
+.pieza {
+  position: relative;
+  padding: 14px;
+  border: 1px solid var(--borde);
+  border-left: 4px solid var(--acento);
+  border-radius: var(--radio);
+  background: var(--superficie);
+
+  > legend {
+    padding: 0 6px;
+    color: var(--acento);
+    font-weight: 700;
+  }
+}
+
+.pieza-acciones {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.btn-icono {
+  min-width: 40px;
+
+  &[aria-disabled='true'] {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+}
+
+.btn-peligro {
+  border-color: var(--rojo-200);
+  color: var(--negativo);
+}
+
+.origen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+
+  label {
+    position: relative;
+    cursor: pointer;
+
+    &:focus-within {
+      outline: 3px solid var(--foco);
+      outline-offset: 2px;
+    }
+  }
+}
+
+.miniatura {
+  width: 112px;
+  height: 72px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-sm);
+  background: var(--suelo);
+  object-fit: contain;
+}
+
+.control[aria-invalid='true'] {
+  border-color: var(--negativo);
+}
+
+.sin-bloques {
+  padding: 16px;
+  border: 1px dashed var(--borde-control);
+  border-radius: var(--radio);
+  color: var(--tinta-2);
+  text-align: center;
+}
+
+.acciones {
+  gap: 8px;
+}
+
+@media (max-width: 760px) {
+  .editor {
+    padding: 10px 0 0;
+    border: 0;
+    background: none;
+  }
+  .editor-resumen {
+    flex-wrap: wrap;
+  }
+  .pieza {
+    padding: 12px;
+  }
+  // 16 px: por debajo, iOS amplía la página al enfocar el campo.
+  .control {
+    font-size: 16px;
+  }
+}

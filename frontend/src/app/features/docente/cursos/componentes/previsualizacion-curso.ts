@@ -1,13 +1,15 @@
 import { ChangeDetectionStrategy, Component, computed, input, linkedSignal, signal } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 import type { CursoDetalle } from '../../../../core/api/contrato';
+import { datosPedagogicos } from '../../../../shared/ui/cursos/formato-curso';
 import { Avatar } from '../../../../shared/ui/marca/avatar';
+import { VisorLectura } from '../../../contenido/componentes/visor-lectura';
 
 type Pestana = 'publica' | 'clases';
 type TipoLeccion = CursoDetalle['modulos'][number]['lecciones'][number]['tipo'];
 
 const NIVELES: Record<string, string> = { PRINCIPIANTE: 'Principiante', INTERMEDIO: 'Intermedio', AVANZADO: 'Avanzado' };
-const ICONOS_TIPO: Record<TipoLeccion, string> = { VIDEO: 'video', DOCUMENTO: 'file-text', EVALUACION: 'list-checks' };
+const ICONOS_TIPO: Record<TipoLeccion, string> = { VIDEO: 'video', DOCUMENTO: 'file-text', EVALUACION: 'list-checks', LECTURA: 'book-open' };
 
 /**
  * Previsualización en vivo del curso mientras se edita: la ficha pública tal como la verán las estudiantes
@@ -15,7 +17,7 @@ const ICONOS_TIPO: Record<TipoLeccion, string> = { VIDEO: 'video', DOCUMENTO: 'f
  */
 @Component({
   selector: 'app-previsualizacion-curso',
-  imports: [LucideAngularModule, Avatar],
+  imports: [LucideAngularModule, Avatar, VisorLectura],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './previsualizacion-curso.html',
   styleUrl: './previsualizacion-curso.scss',
@@ -29,6 +31,10 @@ export class PrevisualizacionCurso {
   readonly portadaUrl = input('');
   readonly objetivos = input<string[]>([]);
   readonly requisitos = input<string[]>([]);
+  readonly enfoques = input<string[]>([]);
+  readonly publicoObjetivo = input<string | null>(null);
+  readonly duracionEstimadaMin = input<number | null>(null);
+  readonly programa = input<string | null>(null);
   readonly docenteNombre = input('');
   readonly docenteFoto = input<string | null>(null);
   readonly curso = input<CursoDetalle | null>(null);
@@ -47,6 +53,10 @@ export class PrevisualizacionCurso {
   protected readonly docente = computed(() => this.docenteNombre().trim() || 'tu nombre');
   protected readonly inicial = computed(() => this.docenteNombre().trim().charAt(0).toUpperCase() || 'D');
   protected readonly parrafos = computed(() => this.descripcion().split(/\r?\n/).map((p) => p.trim()).filter(Boolean));
+
+  protected readonly datosMmo = computed(() => datosPedagogicos({
+    publicoObjetivo: this.publicoObjetivo(), duracionEstimadaMin: this.duracionEstimadaMin(), programa: this.programa(),
+  }));
 
   /** Lección que se «reproduce»: la elegida en la lista o, si no hay, la primera del curso. */
   protected readonly actual = computed(() => {

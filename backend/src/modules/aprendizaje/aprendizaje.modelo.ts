@@ -1,5 +1,7 @@
+import type { BloqueLectura } from '../cursos/index.js';
+
 export type EstadoInscripcion = 'ACTIVA' | 'COMPLETADA';
-export type TipoLeccionAprendizaje = 'DOCUMENTO' | 'VIDEO' | 'EVALUACION';
+export type TipoLeccionAprendizaje = 'DOCUMENTO' | 'VIDEO' | 'EVALUACION' | 'LECTURA';
 
 export interface InscripcionResumen {
   id: number;
@@ -45,6 +47,8 @@ export interface LeccionAprendizaje {
   evaluacionId: number | null;
   /** Material descargable de la lección; se descarga con GET /api/archivos/{archivoId}. */
   recursos: RecursoAprendizaje[];
+  /** Solo en una LECTURA: su contenido, en orden. */
+  bloques?: BloqueLectura[];
   progreso: { segundosVistos: number; completada: boolean };
 }
 

@@ -1,0 +1,61 @@
+<section class="lectura" [attr.aria-label]="titulo() || 'Contenido de la lectura'">
+  @for (v of vista(); track $index) {
+    @let b = v.bloque;
+    @switch (b.tipo) {
+      @case ('texto') {
+        <div class="texto">
+          @if (b.titulo) { <h3>{{ b.titulo }}</h3> }
+          <ng-container *ngTemplateOutlet="cuerpo; context: { $implicit: v.tramos }" />
+        </div>
+      }
+      @case ('imagen') {
+        <div class="texto">
+          <figure>
+            <button type="button" class="ampliar" (click)="ampliar(b)">
+              <img [src]="b.url" [alt]="b.alt" loading="lazy" decoding="async" />
+              <span class="pista"><lucide-icon name="zoom-in" [size]="16" aria-hidden="true" /> Ampliar</span>
+            </button>
+            @if (b.pie) { <figcaption>{{ b.pie }}</figcaption> }
+          </figure>
+          <ng-container *ngTemplateOutlet="cuerpo; context: { $implicit: v.tramos }" />
+        </div>
+      }
+      @case ('destacado') {
+        <aside class="destacado" [class.practica]="b.estilo === 'practica'">
+          <lucide-icon [name]="b.estilo === 'practica' ? 'sparkles' : 'info'" [size]="20" aria-hidden="true" />
+          <div class="texto">
+            @if (b.titulo) { <h3>{{ b.titulo }}</h3> }
+            <ng-container *ngTemplateOutlet="cuerpo; context: { $implicit: v.tramos }" />
+          </div>
+        </aside>
+      }
+    }
+  } @empty {
+    <p class="vacia">
+      <lucide-icon name="book-open" [size]="20" aria-hidden="true" />
+      Esta lectura todavía no tiene contenido.
+    </p>
+  }
+</section>
+
+<ng-template #cuerpo let-tramos>
+  @for (t of tramos; track $index) {
+    @if (t.lista) {
+      <ul>@for (linea of t.lineas; track $index) { <li>{{ linea }}</li> }</ul>
+    } @else {
+      <p>{{ t.lineas[0] }}</p>
+    }
+  }
+</ng-template>
+
+@if (ampliada(); as imagen) {
+  <app-modal [titulo]="imagen.pie || 'Imagen ampliada'" [ancho]="1100" (cerrar)="ampliada.set(null)" (keydown.escape)="alEscape($event)">
+    <button type="button" class="btn btn-contorno btn-sm" (click)="tamanoReal.set(!tamanoReal())">
+      @if (!tamanoReal()) { <lucide-icon name="zoom-in" [size]="16" aria-hidden="true" /> }
+      {{ tamanoReal() ? 'Ajustar a la pantalla' : 'Ver a mayor tamaño' }}
+    </button>
+    <div class="lienzo" [class.real]="tamanoReal()" tabindex="0" role="region" aria-label="Imagen: desplázate para recorrerla">
+      <img [src]="imagen.url" [alt]="imagen.alt" />
+    </div>
+  </app-modal>
+}

@@ -1,4 +1,6 @@
 import { z } from 'zod';
+import { textoSeguro } from '../../../shared/http/esquemas.js';
+import { esUrlImagen } from '../imagen-url.js';
 
 export const datosModuloSchema = z.strictObject({
   titulo: z.string().trim().min(1).max(150),
@@ -56,8 +58,56 @@ const datosEvaluacionSchema = z.strictObject({
   tipo: z.literal('EVALUACION'),
 });
 
+export const MAX_BLOQUES = 30;
+
+/** Etiqueta o comentario HTML; `a < b` y `<3` son texto normal. */
+const HTML = /<\/?[a-z][^<>]*>|<!--/i;
+
+/** Texto plano: la aplicación lo pinta como texto, nunca como HTML. Sin sustitutos sueltos, que `jsonb` no admite. */
+const textoPlano = (maximo: number) => textoSeguro().trim().max(maximo)
+  .refine((valor) => !HTML.test(valor), 'Escribe solo texto: no se admite HTML.')
+  .refine((valor) => !/\p{Cs}/u.test(valor), 'Contiene caracteres no válidos.');
+const textoObligatorio = (maximo: number) => textoPlano(maximo).min(1);
+/** Vacío equivale a no enviarlo. */
+const textoOpcional = (maximo: number) => textoPlano(maximo).transform((valor) => valor || undefined).optional();
+
+/** Contenido de una LECTURA (ADR-007): tres bloques tipados, sin HTML libre. */
+export const bloqueLecturaSchema = z.discriminatedUnion('tipo', [
+  z.strictObject({
+    tipo: z.literal('texto'),
+    titulo: textoOpcional(160),
+    cuerpo: textoObligatorio(4000),
+  }),
+  z.strictObject({
+    tipo: z.literal('imagen'),
+    url: z.string().trim().refine(
+      (valor) => esUrlImagen(valor, 500, ['https:']),
+      'Sube la imagen o indica un enlace https:// de hasta 500 caracteres.',
+    ),
+    alt: textoObligatorio(200),
+    pie: textoOpcional(200),
+    explicacion: textoOpcional(2000),
+  }),
+  z.strictObject({
+    tipo: z.literal('destacado'),
+    estilo: z.enum(['neutro', 'practica']),
+    titulo: textoOpcional(140),
+    cuerpo: textoObligatorio(1500),
+  }),
+]);
+
+export type BloqueLectura = z.infer<typeof bloqueLecturaSchema>;
+
+/** Puede guardarse sin bloques mientras se prepara; para enviar el curso a revisión necesita al menos uno. */
+const datosLecturaSchema = z.strictObject({
+  titulo: z.string().trim().min(1).max(150),
+  orden: z.number().int().min(1).max(12),
+  tipo: z.literal('LECTURA'),
+  bloques: z.array(bloqueLecturaSchema).max(MAX_BLOQUES).optional(),
+});
+
 export const datosLeccionSchema = z.discriminatedUnion('tipo', [
-  datosDocumentoSchema, datosVideoSchema, datosEvaluacionSchema,
+  datosDocumentoSchema, datosVideoSchema, datosEvaluacionSchema, datosLecturaSchema,
 ]);
 
 export type DatosLeccion = z.infer<typeof datosLeccionSchema>;

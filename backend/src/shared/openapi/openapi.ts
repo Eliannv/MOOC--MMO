@@ -2,7 +2,7 @@
 // Se serializa en docs/api/openapi.yaml. Cada sprint agrega aquí las rutas que implementa.
 import { error, errorInterno, erroresCuerpoJson, esquemasComunes, idInvalido, idRuta, json, ref, respuestasComunes } from './openapi-comun.js';
 import { rutasRevisionContenido } from './openapi-revision-contenido.js';
-import { esquemasGestionCursos, rutasGestionCursos } from './openapi-gestion-cursos.js';
+import { esquemasGestionCursos, metadatosVirtuales, rutasGestionCursos } from './openapi-gestion-cursos.js';
 import { esquemasSolicitudes, rutasSolicitudes } from './openapi-solicitudes.js';
 import { esquemasAprendizaje, rutasAprendizaje } from './openapi-aprendizaje.js';
 import { esquemasEvaluaciones, rutasEvaluaciones } from './openapi-evaluaciones.js';
@@ -133,7 +133,8 @@ const esquemasCatalogo = {
       ref('CursoPublico'),
       {
         type: 'object',
-        required: ['descripcion', 'docenteBio', 'instructor', 'calificacion', 'objetivos', 'requisitos', 'temario'],
+        required: ['descripcion', 'docenteBio', 'instructor', 'calificacion', 'objetivos', 'requisitos',
+          'enfoques', 'publicoObjetivo', 'duracionEstimadaMin', 'programa', 'temario'],
         properties: {
           descripcion: { type: 'string', description: 'Cadena vacía si no tiene.' }, docenteBio: { type: 'string', nullable: true },
           instructor: {
@@ -150,11 +151,12 @@ const esquemasCatalogo = {
           calificacion: ref('CalificacionCurso'),
           objetivos: { type: 'array', items: { type: 'string' } },
           requisitos: { type: 'array', items: { type: 'string' } },
+          ...metadatosVirtuales,
           temario: { type: 'array', items: { type: 'object', required: ['id', 'orden', 'titulo', 'lecciones'], properties: {
             id: { type: 'integer' }, orden: { type: 'integer' }, titulo: { type: 'string' },
             lecciones: { type: 'array', items: { type: 'object', required: ['id', 'orden', 'titulo', 'tipo', 'minutos'], properties: {
               id: { type: 'integer' }, orden: { type: 'integer' }, titulo: { type: 'string' },
-              tipo: { type: 'string', enum: ['VIDEO', 'DOCUMENTO', 'EVALUACION'] }, minutos: { type: 'integer', minimum: 0 },
+              tipo: { type: 'string', enum: ['VIDEO', 'DOCUMENTO', 'EVALUACION', 'LECTURA'] }, minutos: { type: 'integer', minimum: 0 },
             } } },
           } } },
         },

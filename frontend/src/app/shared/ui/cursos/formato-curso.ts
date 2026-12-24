@@ -15,6 +15,19 @@ export function duracionCurso(minutos: number | null | undefined): string {
   return resto ? `${horas} h ${resto} min` : `${horas} h`;
 }
 
+/** Metadatos pedagógicos con valor, listos para una lista de definiciones; los vacíos no aparecen. */
+export function datosPedagogicos(curso: {
+  publicoObjetivo?: string | null;
+  duracionEstimadaMin?: number | null;
+  programa?: string | null;
+}): { etiqueta: string; valor: string }[] {
+  return [
+    { etiqueta: 'Dirigido a', valor: curso.publicoObjetivo?.trim() ?? '' },
+    { etiqueta: 'Duración estimada', valor: duracionCurso(curso.duracionEstimadaMin) },
+    { etiqueta: 'Programa o área', valor: curso.programa?.trim() ?? '' },
+  ].filter((dato) => dato.valor);
+}
+
 /** «1 lección», «5 lecciones». */
 export function leccionesTexto(lecciones: number): string {
   return `${lecciones} ${lecciones === 1 ? 'lección' : 'lecciones'}`;

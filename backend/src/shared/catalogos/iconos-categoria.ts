@@ -8,6 +8,8 @@ export const ICONOS_CATEGORIA = [
   'tags', 'code', 'pen-tool', 'languages', 'briefcase', 'monitor', 'megaphone',
   'book-open', 'graduation-cap', 'chart-line', 'lightbulb', 'presentation', 'camera', 'palette',
   'music', 'calculator', 'flask-conical', 'globe', 'heart-pulse', 'database', 'cpu', 'wrench',
+  // Categorías oficiales del MMO (seed.ts).
+  'award', 'shield-check', 'users', 'lock',
 ] as const;
 
 export type IconoCategoria = (typeof ICONOS_CATEGORIA)[number];

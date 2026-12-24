@@ -206,6 +206,53 @@
   }
 }
 
+.enfoque-mmo {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio-md);
+  background: var(--suelo);
+
+  h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    font-size: 1rem;
+  }
+  .badge-etiqueta {
+    background: var(--superficie);
+  }
+}
+
+.alinear-abajo {
+  align-items: end;
+}
+
+.chips-enfoque,
+.enfoque-propio {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.chips-enfoque .chip-filtro {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+.enfoque-propio .control {
+  flex: 1;
+  min-width: 0;
+}
+
 .acciones-modal-portada {
   display: flex;
   justify-content: flex-end;

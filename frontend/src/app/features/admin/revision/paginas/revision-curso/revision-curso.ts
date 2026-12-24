@@ -15,6 +15,7 @@ import { LucideAngularModule } from 'lucide-angular';
 import type { CursoDetalle } from '../../../../../core/cursos/gestion-cursos.model';
 import { Peticion } from '../../../../../core/estado/peticion';
 import { EstadoCursoBadge } from '../../../../../shared/ui/cursos/estado-curso';
+import { datosPedagogicos } from '../../../../../shared/ui/cursos/formato-curso';
 import { PortadaCurso } from '../../../../../shared/ui/cursos/portada-curso';
 import { Modal } from '../../../../../shared/ui/retroalimentacion/modal';
 import { guardarBlob, tamanoLegible } from '../../../../../shared/util/descargar';
@@ -72,6 +73,7 @@ export class RevisionCurso {
     return c && r ? pestanasDe(c, r) : [];
   });
   protected readonly previa = computed(() => datosPrevia(this.curso()!));
+  protected readonly datosMmo = computed(() => datosPedagogicos(this.previa()));
   protected readonly verificacion = computed(() => {
     const c = this.curso();
     return c ? verificacionTecnica(c) : [];

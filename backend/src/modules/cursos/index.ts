@@ -5,6 +5,7 @@ export { cursosApi } from './cursos.service.js';
 export type { ServicioCursos } from './cursos.service.js';
 export type {
   ArchivoPdf,
+  BloqueLectura,
   ContextoCurso,
   ContextoLeccion,
   CursoDelDocente,
@@ -15,6 +16,7 @@ export type {
   EstadoCurso,
   EstadoRevision,
   LeccionPrivada,
+  MetadatosVirtuales,
   ModuloPrivado,
   ProblemaCurso,
   TipoLeccion,

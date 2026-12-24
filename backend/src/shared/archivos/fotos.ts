@@ -10,6 +10,8 @@ import { binarioRepository } from './binario.repository.js';
 
 /** Fotos de perfil y portadas: hasta 2 MiB, JPEG, PNG o WebP reconocidos por su contenido (no por la extensión). */
 export const MAX_FOTO_BYTES = 2 * 1024 * 1024;
+/** Al abrirse, una imagen ocupa unos 4 bytes por píxel: 40 MP ya son 160 MB en el teléfono de quien la ve. */
+export const MAX_FOTO_PIXELES = 40_000_000;
 export const PREFIJO_URL_FOTO = '/api/fotos/';
 export const NOMBRE_FOTO = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}\.(jpg|png|webp)$/;
 
@@ -79,6 +81,31 @@ export function extensionDeImagen(bytes: Buffer): 'jpg' | 'png' | 'webp' | null 
   return null;
 }
 
+/** Ancho × alto declarados en la cabecera; null si no se pueden leer (el navegador tampoco la dibujará). */
+export function pixelesDeImagen(bytes: Buffer, extension: 'jpg' | 'png' | 'webp'): number | null {
+  try {
+    if (extension === 'png') return bytes.readUInt32BE(16) * bytes.readUInt32BE(20);
+    if (extension === 'webp') {
+      const formato = bytes.subarray(12, 16).toString('latin1');
+      if (formato === 'VP8X') return (bytes.readUIntLE(24, 3) + 1) * (bytes.readUIntLE(27, 3) + 1);
+      if (formato === 'VP8 ') return (bytes.readUInt16LE(26) & 0x3fff) * (bytes.readUInt16LE(28) & 0x3fff);
+      if (formato !== 'VP8L') return null;
+      const lados = bytes.readUInt32LE(21);
+      return ((lados & 0x3fff) + 1) * (((lados >>> 14) & 0x3fff) + 1);
+    }
+    // JPEG: se salta de segmento en segmento hasta el de inicio de trama (SOFn), que lleva alto y ancho.
+    for (let i = 2; bytes.readUInt8(i) === 0xff; i += 2 + bytes.readUInt16BE(i + 2)) {
+      const marca = bytes.readUInt8(i + 1);
+      if (marca >= 0xc0 && marca <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marca)) {
+        return bytes.readUInt16BE(i + 5) * bytes.readUInt16BE(i + 7);
+      }
+    }
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export const almacenFotos = {
   /** Valida y guarda la imagen; devuelve la URL pública relativa que se guarda en persona.foto_url. */
   async guardar(bytes: Buffer): Promise<string> {
@@ -89,6 +116,9 @@ export const almacenFotos = {
     const extension = extensionDeImagen(bytes);
     if (!extension) {
       throw new AppError(415, 'Solo se admiten fotos JPG, PNG o WebP.', 'TIPO_ARCHIVO_INVALIDO');
+    }
+    if ((pixelesDeImagen(bytes, extension) ?? 0) > MAX_FOTO_PIXELES) {
+      throw invalida('La imagen tiene demasiados píxeles (máximo 40 megapíxeles). Redúcela y vuelve a subirla.');
     }
     const nombre = `${randomUUID()}.${extension}`;
     await mkdir(directorio(), { recursive: true });

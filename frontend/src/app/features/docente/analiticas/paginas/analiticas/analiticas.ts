@@ -23,6 +23,7 @@ const TIPO: Record<LeccionEmbudo['tipo'], { texto: string; icono: string }> = {
   VIDEO: { texto: 'Vídeo', icono: 'circle-play' },
   DOCUMENTO: { texto: 'PDF', icono: 'file-text' },
   EVALUACION: { texto: 'Evaluación', icono: 'list-checks' },
+  LECTURA: { texto: 'Lectura', icono: 'book-open' },
 };
 
 /** Rendimiento de los cursos del docente: actividad mensual, finalización, conversión y embudo por lección. */

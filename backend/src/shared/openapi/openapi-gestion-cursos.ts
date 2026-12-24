@@ -58,6 +58,45 @@ const listaTextos = {
   items: { type: 'string', minLength: 1, maxLength: 200 },
 };
 
+/** Metadatos pedagógicos opcionales del curso virtual (migración 047), en la ficha privada y en la pública. */
+export const metadatosVirtuales = {
+  enfoques: {
+    type: 'array', maxItems: 8, items: { type: 'string', minLength: 2, maxLength: 60 },
+    description: 'Enfoques transversales (p. ej. Derechos, Género). Lista vacía si no tiene.',
+  },
+  publicoObjetivo: { type: 'string', nullable: true, maxLength: 200, description: 'A quién se dirige.' },
+  duracionEstimadaMin: { type: 'integer', nullable: true, minimum: 1, maximum: 6000, description: 'Duración estimada en minutos.' },
+  programa: { type: 'string', nullable: true, maxLength: 120, description: 'Programa o área del MMO.' },
+};
+
+/** Respuesta y errores comunes de las subidas de imagen (portada y bloques de LECTURA). */
+const subidaImagen = (summary: string, description: string, campo: 'portadaUrl' | 'imagenUrl') => ({
+  tags: ['Gestión de cursos'],
+  summary,
+  description,
+  security: seguridad,
+  requestBody: {
+    required: true,
+    content: { 'multipart/form-data': { schema: {
+      type: 'object', additionalProperties: false, required: ['foto'],
+      properties: { foto: { type: 'string', format: 'binary' } },
+    } } },
+  },
+  responses: {
+    201: json({
+      type: 'object', additionalProperties: false, required: [campo],
+      properties: { [campo]: { type: 'string', pattern: '^/api/fotos/' } },
+    }),
+    400: error('Formulario sin imagen o ilegible, o imagen de más de 40 megapíxeles (SOLICITUD_INVALIDA)'),
+    401: errores[401],
+    403: error('Sin rol DOCENTE (SIN_PERMISO)'),
+    413: error('La imagen supera 2 MiB (ARCHIVO_DEMASIADO_GRANDE)'),
+    415: error('No es multipart o la imagen no es JPEG, PNG ni WebP (TIPO_ARCHIVO_INVALIDO)'),
+    429: error('Demasiadas peticiones desde esta IP (DEMASIADAS_PETICIONES, encabezado Retry-After)'),
+    500: errorInterno,
+  },
+});
+
 const cuerpo = (schema: unknown) => ({
   required: true,
   content: {
@@ -106,7 +145,8 @@ export const esquemasGestionCursos = {
     type: 'object',
     additionalProperties: false,
     required: ['titulo', 'categoriaId', 'nivel'],
-    description: 'En `PUT /cursos/{id}` el curso se reemplaza entero: los campos omitidos toman su valor por defecto.',
+    description: 'En `PUT /cursos/{id}` el curso se reemplaza entero: los campos omitidos toman su valor por defecto. '
+      + 'Excepción: omitir `enfoques`, `publicoObjetivo`, `duracionEstimadaMin` o `programa` conserva el valor guardado; `null` (o `[]`) lo borra.',
     properties: {
       titulo,
       subtitulo: { type: 'string', maxLength: 200, default: '' },
@@ -123,7 +163,40 @@ export const esquemasGestionCursos = {
       },
       objetivos: listaTextos,
       requisitos: listaTextos,
+      ...metadatosVirtuales,
     },
+  },
+
+  BloqueLectura: {
+    description: 'Bloque de una lección LECTURA. Todos los textos son texto plano: el HTML se rechaza con 400.',
+    oneOf: [{
+      type: 'object', additionalProperties: false, required: ['tipo', 'cuerpo'],
+      properties: {
+        tipo: { type: 'string', enum: ['texto'] },
+        titulo: { type: 'string', maxLength: 160 },
+        cuerpo: { type: 'string', minLength: 1, maxLength: 4000 },
+      },
+    }, {
+      type: 'object', additionalProperties: false, required: ['tipo', 'url', 'alt'],
+      properties: {
+        tipo: { type: 'string', enum: ['imagen'] },
+        url: {
+          type: 'string', minLength: 1, maxLength: 500,
+          description: 'La `imagenUrl` de `POST /cursos/imagen-lectura`, una ruta `/img/…` o una URL `https://` sin credenciales.',
+        },
+        alt: { type: 'string', minLength: 1, maxLength: 200, description: 'Texto alternativo para lectores de pantalla.' },
+        pie: { type: 'string', maxLength: 200 },
+        explicacion: { type: 'string', maxLength: 2000, description: 'Texto que se muestra debajo de la imagen.' },
+      },
+    }, {
+      type: 'object', additionalProperties: false, required: ['tipo', 'estilo', 'cuerpo'],
+      properties: {
+        tipo: { type: 'string', enum: ['destacado'] },
+        estilo: { type: 'string', enum: ['neutro', 'practica'] },
+        titulo: { type: 'string', maxLength: 140 },
+        cuerpo: { type: 'string', minLength: 1, maxLength: 1500 },
+      },
+    }],
   },
 
   DatosModulo: {
@@ -158,6 +231,12 @@ export const esquemasGestionCursos = {
       description: 'Las preguntas se guardan aparte, con `PUT /lecciones/{id}/evaluacion`.',
       properties: { titulo, orden: { type: 'integer', minimum: 1, maximum: 12 },
         tipo: { type: 'string', enum: ['EVALUACION'] } },
+    }, {
+      type: 'object', additionalProperties: false, required: ['titulo', 'orden', 'tipo'],
+      description: 'Puede guardarse sin bloques, pero necesita al menos uno para enviar el curso a revisión. Omitir `bloques` al editar conserva los guardados.',
+      properties: { titulo, orden: { type: 'integer', minimum: 1, maximum: 12 },
+        tipo: { type: 'string', enum: ['LECTURA'] },
+        bloques: { type: 'array', maxItems: 30, items: ref('BloqueLectura') } },
     }],
   },
 
@@ -261,6 +340,7 @@ export const esquemasGestionCursos = {
           'DOCUMENTO',
           'VIDEO',
           'EVALUACION',
+          'LECTURA',
         ],
       },
       archivo: {
@@ -275,6 +355,7 @@ export const esquemasGestionCursos = {
         description: 'Preguntas guardadas de una EVALUACION (necesita 5 para estar completa); 0 en los demás tipos.',
       },
       recursos: { type: 'array', maxItems: 5, items: ref('RecursoLeccion') },
+      bloques: { type: 'array', maxItems: 30, items: ref('BloqueLectura'), description: 'Solo en una LECTURA: su contenido, en orden.' },
     },
   },
 
@@ -395,6 +476,10 @@ export const esquemasGestionCursos = {
       'portadaUrl',
       'objetivos',
       'requisitos',
+      'enfoques',
+      'publicoObjetivo',
+      'duracionEstimadaMin',
+      'programa',
       'estado',
       'motivoRechazo',
       'suspension',
@@ -423,6 +508,7 @@ export const esquemasGestionCursos = {
         type: 'array',
         items: texto,
       },
+      ...metadatosVirtuales,
       estado,
       motivoRechazo: {
         type: 'string',
@@ -471,34 +557,22 @@ export const rutasGestionCursos = {
   },
 
   '/cursos/portada': {
-    post: {
-      tags: ['Gestión de cursos'],
-      summary: 'Subir la imagen de portada de un curso',
-      description: 'JPEG, PNG o WebP de hasta 2 MiB, reconocidos por su contenido. Devuelve `portadaUrl` ' +
+    post: subidaImagen(
+      'Subir la imagen de portada de un curso',
+      'JPEG, PNG o WebP de hasta 2 MiB, reconocidos por su contenido. Devuelve `portadaUrl` ' +
         '(`/api/fotos/{nombre}`) para guardarla después con `POST /cursos` o `PUT /cursos/{id}`. ' +
         'Hasta 20 subidas cada 15 minutos por IP.',
-      security: seguridad,
-      requestBody: {
-        required: true,
-        content: { 'multipart/form-data': { schema: {
-          type: 'object', additionalProperties: false, required: ['foto'],
-          properties: { foto: { type: 'string', format: 'binary' } },
-        } } },
-      },
-      responses: {
-        201: json({
-          type: 'object', additionalProperties: false, required: ['portadaUrl'],
-          properties: { portadaUrl: { type: 'string', pattern: '^/api/fotos/' } },
-        }),
-        400: error('Formulario sin imagen o ilegible (SOLICITUD_INVALIDA)'),
-        401: errores[401],
-        403: error('Sin rol DOCENTE (SIN_PERMISO)'),
-        413: error('La imagen supera 2 MiB (ARCHIVO_DEMASIADO_GRANDE)'),
-        415: error('No es multipart o la imagen no es JPEG, PNG ni WebP (TIPO_ARCHIVO_INVALIDO)'),
-        429: error('Demasiadas peticiones desde esta IP (DEMASIADAS_PETICIONES, encabezado Retry-After)'),
-        500: errorInterno,
-      },
-    },
+      'portadaUrl',
+    ),
+  },
+
+  '/cursos/imagen-lectura': {
+    post: subidaImagen(
+      'Subir una imagen para un bloque de una lección LECTURA',
+      'Misma validación que la portada. Devuelve `imagenUrl` (`/api/fotos/{nombre}`) para usarla como `url` de un bloque ' +
+        '`imagen` con `POST /modulos/{id}/lecciones` o `PUT /lecciones/{id}`. Hasta 60 subidas cada 15 minutos por IP.',
+      'imagenUrl',
+    ),
   },
 
   '/cursos': {
@@ -563,7 +637,7 @@ export const rutasGestionCursos = {
   '/modulos/{id}/lecciones': {
     post: {
       ...operacion(
-        'Crear una lección DOCUMENTO, VIDEO de YouTube o EVALUACION',
+        'Crear una lección DOCUMENTO, VIDEO, EVALUACION o LECTURA',
         201,
         detalle,
         todos,
@@ -576,7 +650,7 @@ export const rutasGestionCursos = {
   '/lecciones/{id}': {
     put: {
       ...operacion(
-        'Actualizar una lección DOCUMENTO, VIDEO de YouTube o EVALUACION',
+        'Actualizar una lección DOCUMENTO, VIDEO, EVALUACION o LECTURA',
         200,
         detalle,
         todos,

@@ -438,6 +438,31 @@
   color: var(--tinta-3);
 }
 
+.enfoque {
+  ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+    gap: 12px 32px;
+    margin: 16px 0 0;
+  }
+  dt {
+    color: var(--tinta-3);
+    font-size: 14px;
+  }
+  dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
 .requisitos ul,
 .descripcion p {
   color: var(--tinta-2);

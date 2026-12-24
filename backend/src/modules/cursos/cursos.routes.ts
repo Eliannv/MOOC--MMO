@@ -39,6 +39,16 @@ cursosRoutes.post(
   cursosController.subirPortada,
 );
 
+// Una lectura admite varias imágenes: límite propio, mayor que el de la portada.
+cursosRoutes.post(
+  '/cursos/imagen-lectura',
+  limitarPorIp('imagen-lectura', 60, 15),
+  autenticar,
+  autorizar('DOCENTE'),
+  recibirArchivoFoto,
+  cursosController.subirImagenLectura,
+);
+
 cursosRoutes.post(
   '/cursos',
   autenticar,

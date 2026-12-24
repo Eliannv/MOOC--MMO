@@ -1,0 +1,168 @@
+:host {
+  display: block;
+  min-width: 0;
+  /* El escenario del aula anula la selección para el vídeo; aquí el texto se puede seleccionar y copiar. */
+  user-select: text;
+  -webkit-user-select: text;
+  cursor: auto;
+}
+
+/* Variante con marco propio: aula, previsualización y vista previa del editor. */
+:host(.hoja) {
+  container-type: inline-size;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--superficie);
+
+  .lectura {
+    padding: 28px 32px;
+  }
+}
+
+@container (max-width: 560px) {
+  :host(.hoja) .lectura {
+    padding: 18px 16px;
+  }
+}
+
+.lectura {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 28px;
+  color: var(--tinta);
+  font-size: 1rem;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+
+.texto {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+
+  h3 {
+    font-family: var(--fuente-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-wrap: balance;
+  }
+  p,
+  ul {
+    max-width: 72ch;
+  }
+  ul {
+    display: grid;
+    gap: 6px;
+    margin: 0;
+    padding-left: 22px;
+    list-style: disc;
+  }
+}
+
+figure {
+  display: grid;
+  gap: 8px;
+  justify-items: center;
+  margin: 0;
+}
+
+figcaption {
+  color: var(--tinta-2);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.ampliar {
+  position: relative;
+  max-width: 100%;
+  min-height: 48px;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--borde);
+  border-radius: var(--radio);
+  background: var(--suelo);
+  cursor: zoom-in;
+
+  img {
+    max-height: 70vh;
+    margin: 0 auto;
+  }
+}
+
+.pista {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border-radius: var(--radio-sm);
+  background: var(--cabecera-oscura);
+  color: var(--sobre-acento);
+  font-size: 0.8rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.destacado {
+  display: flex;
+  gap: 12px;
+  padding: 16px 18px;
+  border-left: 4px solid var(--acento);
+  border-radius: var(--radio);
+  background: var(--suelo);
+
+  > lucide-icon {
+    margin-top: 3px;
+    color: var(--acento);
+  }
+  .texto {
+    flex: 1;
+    min-width: 0;
+    gap: 8px;
+  }
+  h3 {
+    font-family: var(--fuente);
+    font-size: 1rem;
+  }
+  &.practica {
+    border-left-color: var(--marigold);
+    background: var(--pill-aviso-fondo);
+
+    > lucide-icon {
+      color: var(--pill-aviso-tinta);
+    }
+  }
+}
+
+.vacia {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px 16px;
+  color: var(--tinta-3);
+  text-align: center;
+}
+
+/* Ampliación: ajustada a la ventana o, a mayor tamaño, con desplazamiento en las dos direcciones. */
+.lienzo {
+  max-height: calc(100dvh - 200px);
+  margin-top: 12px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border-radius: var(--radio);
+  background: var(--suelo);
+
+  img {
+    max-height: calc(100dvh - 200px);
+    margin: 0 auto;
+  }
+  &.real img {
+    min-width: 200%;
+    max-width: none;
+    max-height: none;
+  }
+}

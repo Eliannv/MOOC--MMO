@@ -442,7 +442,7 @@ export interface paths {
         put?: never;
         /**
          * Subir o reemplazar el PDF principal (DOCENTE propietario)
-         * @description Lecciones DOCUMENTO (su contenido) o VIDEO (material de apoyo), en cursos BORRADOR, RECHAZADO o PUBLICADO. Un PDF con páginas, sin cifrado, de 1 a 10485760 bytes. Se verifica su contenido. Límite: 30 subidas cada 15 minutos por IP (ADR-011, 11.4).
+         * @description Lecciones DOCUMENTO (su contenido), VIDEO o LECTURA (material de apoyo), en cursos BORRADOR, RECHAZADO o PUBLICADO. Un PDF con páginas, sin cifrado, de 1 a 10485760 bytes. Se verifica su contenido. Límite: 30 subidas cada 15 minutos por IP (ADR-011, 11.4).
          */
         post: {
             parameters: {
@@ -475,7 +475,7 @@ export interface paths {
                         "application/json": components["schemas"]["CursoDetalle"];
                     };
                 };
-                /** @description Formulario o PDF inválidos, o lección que no es DOCUMENTO (SOLICITUD_INVALIDA), o `id` de la ruta inválido (SOLICITUD_INVALIDA, con el detalle en el campo `id`) */
+                /** @description Formulario o PDF inválidos, o lección EVALUACION (SOLICITUD_INVALIDA), o `id` de la ruta inválido (SOLICITUD_INVALIDA, con el detalle en el campo `id`) */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -567,7 +567,7 @@ export interface paths {
         put?: never;
         /**
          * Añadir un recurso descargable a la lección (DOCENTE propietario)
-         * @description Lecciones DOCUMENTO o VIDEO de un curso BORRADOR, RECHAZADO o PUBLICADO. PDF, PPT, PPTX o ZIP de 1 a 10485760 bytes; el contenido debe corresponder a la extensión. Hasta 5 recursos por lección. El título es el nombre del archivo sin la extensión. Comparte el límite de 30 subidas cada 15 minutos por IP con el PDF principal.
+         * @description Lecciones DOCUMENTO, VIDEO o LECTURA de un curso BORRADOR, RECHAZADO o PUBLICADO. PDF, PPT, PPTX o ZIP de 1 a 10485760 bytes; el contenido debe corresponder a la extensión. Hasta 5 recursos por lección. El título es el nombre del archivo sin la extensión. Comparte el límite de 30 subidas cada 15 minutos por IP con el PDF principal.
          */
         post: {
             parameters: {
@@ -600,7 +600,7 @@ export interface paths {
                         "application/json": components["schemas"]["CursoDetalle"];
                     };
                 };
-                /** @description Formulario o archivo inválidos, más de 5 recursos o lección que no es DOCUMENTO ni VIDEO, o `id` de la ruta inválido (SOLICITUD_INVALIDA, con el detalle en el campo `id`) */
+                /** @description Formulario o archivo inválidos, más de 5 recursos o lección EVALUACION, o `id` de la ruta inválido (SOLICITUD_INVALIDA, con el detalle en el campo `id`) */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1021,7 +1021,110 @@ export interface paths {
                         };
                     };
                 };
-                /** @description Formulario sin imagen o ilegible (SOLICITUD_INVALIDA) */
+                /** @description Formulario sin imagen o ilegible, o imagen de más de 40 megapíxeles (SOLICITUD_INVALIDA) */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorApi"];
+                    };
+                };
+                /** @description Sin sesión, token inválido o sesión revocada */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorApi"];
+                    };
+                };
+                /** @description Sin rol DOCENTE (SIN_PERMISO) */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorApi"];
+                    };
+                };
+                /** @description La imagen supera 2 MiB (ARCHIVO_DEMASIADO_GRANDE) */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorApi"];
+                    };
+                };
+                /** @description No es multipart o la imagen no es JPEG, PNG ni WebP (TIPO_ARCHIVO_INVALIDO) */
+                415: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorApi"];
+                    };
+                };
+                /** @description Demasiadas peticiones desde esta IP (DEMASIADAS_PETICIONES, encabezado Retry-After) */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ErrorApi"];
+                    };
+                };
+                500: components["responses"]["ErrorInterno"];
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/cursos/imagen-lectura": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Subir una imagen para un bloque de una lección LECTURA
+         * @description Misma validación que la portada. Devuelve `imagenUrl` (`/api/fotos/{nombre}`) para usarla como `url` de un bloque `imagen` con `POST /modulos/{id}/lecciones` o `PUT /lecciones/{id}`. Hasta 60 subidas cada 15 minutos por IP.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "multipart/form-data": {
+                        /** Format: binary */
+                        foto: string;
+                    };
+                };
+            };
+            responses: {
+                /** @description Correcto */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            imagenUrl: string;
+                        };
+                    };
+                };
+                /** @description Formulario sin imagen o ilegible, o imagen de más de 40 megapíxeles (SOLICITUD_INVALIDA) */
                 400: {
                     headers: {
                         [name: string]: unknown;
@@ -1596,7 +1699,7 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Crear una lección DOCUMENTO, VIDEO de YouTube o EVALUACION */
+        /** Crear una lección DOCUMENTO, VIDEO, EVALUACION o LECTURA */
         post: {
             parameters: {
                 query?: never;
@@ -1686,7 +1789,7 @@ export interface paths {
             cookie?: never;
         };
         get?: never;
-        /** Actualizar una lección DOCUMENTO, VIDEO de YouTube o EVALUACION */
+        /** Actualizar una lección DOCUMENTO, VIDEO, EVALUACION o LECTURA */
         put: {
             parameters: {
                 query?: never;
@@ -8903,6 +9006,14 @@ export interface components {
             calificacion: components["schemas"]["CalificacionCurso"];
             objetivos: string[];
             requisitos: string[];
+            /** @description Enfoques transversales (p. ej. Derechos, Género). Lista vacía si no tiene. */
+            enfoques: string[];
+            /** @description A quién se dirige. */
+            publicoObjetivo: string | null;
+            /** @description Duración estimada en minutos. */
+            duracionEstimadaMin: number | null;
+            /** @description Programa o área del MMO. */
+            programa: string | null;
             temario: {
                 id: number;
                 orden: number;
@@ -8912,12 +9023,12 @@ export interface components {
                     orden: number;
                     titulo: string;
                     /** @enum {string} */
-                    tipo: "VIDEO" | "DOCUMENTO" | "EVALUACION";
+                    tipo: "VIDEO" | "DOCUMENTO" | "EVALUACION" | "LECTURA";
                     minutos: number;
                 }[];
             }[];
         };
-        /** @description En `PUT /cursos/{id}` el curso se reemplaza entero: los campos omitidos toman su valor por defecto. */
+        /** @description En `PUT /cursos/{id}` el curso se reemplaza entero: los campos omitidos toman su valor por defecto. Excepción: omitir `enfoques`, `publicoObjetivo`, `duracionEstimadaMin` o `programa` conserva el valor guardado; `null` (o `[]`) lo borra. */
         DatosCurso: {
             /** @description Se recortan los espacios de los extremos antes de validar. */
             titulo: string;
@@ -8938,6 +9049,38 @@ export interface components {
             objetivos: string[];
             /** @default [] */
             requisitos: string[];
+            /** @description Enfoques transversales (p. ej. Derechos, Género). Lista vacía si no tiene. */
+            enfoques?: string[];
+            /** @description A quién se dirige. */
+            publicoObjetivo?: string | null;
+            /** @description Duración estimada en minutos. */
+            duracionEstimadaMin?: number | null;
+            /** @description Programa o área del MMO. */
+            programa?: string | null;
+        };
+        /** @description Bloque de una lección LECTURA. Todos los textos son texto plano: el HTML se rechaza con 400. */
+        BloqueLectura: {
+            /** @enum {string} */
+            tipo: "texto";
+            titulo?: string;
+            cuerpo: string;
+        } | {
+            /** @enum {string} */
+            tipo: "imagen";
+            /** @description La `imagenUrl` de `POST /cursos/imagen-lectura`, una ruta `/img/…` o una URL `https://` sin credenciales. */
+            url: string;
+            /** @description Texto alternativo para lectores de pantalla. */
+            alt: string;
+            pie?: string;
+            /** @description Texto que se muestra debajo de la imagen. */
+            explicacion?: string;
+        } | {
+            /** @enum {string} */
+            tipo: "destacado";
+            /** @enum {string} */
+            estilo: "neutro" | "practica";
+            titulo?: string;
+            cuerpo: string;
         };
         /** @description Un curso tiene como máximo 10 módulos y cada orden se usa una sola vez (si no, 400). */
         DatosModulo: {
@@ -8976,6 +9119,13 @@ export interface components {
             orden: number;
             /** @enum {string} */
             tipo: "EVALUACION";
+        } | {
+            /** @description Se recortan los espacios de los extremos antes de validar. */
+            titulo: string;
+            orden: number;
+            /** @enum {string} */
+            tipo: "LECTURA";
+            bloques?: components["schemas"]["BloqueLectura"][];
         };
         /** @description Reemplaza todas las preguntas. Los intentos anteriores conservan su puntaje. */
         DatosCuestionario: {
@@ -9017,7 +9167,7 @@ export interface components {
             titulo: string;
             orden: number;
             /** @enum {string} */
-            tipo: "DOCUMENTO" | "VIDEO" | "EVALUACION";
+            tipo: "DOCUMENTO" | "VIDEO" | "EVALUACION" | "LECTURA";
             archivo: components["schemas"]["ArchivoPdf"] | null;
             /** Format: uuid */
             grabacionId?: string | null;
@@ -9027,6 +9177,8 @@ export interface components {
             /** @description Preguntas guardadas de una EVALUACION (necesita 5 para estar completa); 0 en los demás tipos. */
             preguntas: number;
             recursos: components["schemas"]["RecursoLeccion"][];
+            /** @description Solo en una LECTURA: su contenido, en orden. */
+            bloques?: components["schemas"]["BloqueLectura"][];
         };
         RecursoLeccion: {
             id: number;
@@ -9097,6 +9249,14 @@ export interface components {
             portadaUrl: string;
             objetivos: string[];
             requisitos: string[];
+            /** @description Enfoques transversales (p. ej. Derechos, Género). Lista vacía si no tiene. */
+            enfoques: string[];
+            /** @description A quién se dirige. */
+            publicoObjetivo: string | null;
+            /** @description Duración estimada en minutos. */
+            duracionEstimadaMin: number | null;
+            /** @description Programa o área del MMO. */
+            programa: string | null;
             /** @enum {string} */
             estado: "BORRADOR" | "EN_REVISION" | "PUBLICADO" | "RECHAZADO" | "ARCHIVADO" | "SUSPENDIDO";
             motivoRechazo: string | null;
@@ -9312,7 +9472,7 @@ export interface components {
             orden: number;
             titulo: string;
             /** @enum {string} */
-            tipo: "DOCUMENTO" | "VIDEO" | "EVALUACION";
+            tipo: "DOCUMENTO" | "VIDEO" | "EVALUACION" | "LECTURA";
             archivoId: number | null;
             /** Format: uuid */
             grabacionId?: string | null;
@@ -9330,6 +9490,8 @@ export interface components {
                 nombreOriginal: string;
                 tamanoBytes: number;
             }[];
+            /** @description Solo en una LECTURA: su contenido, en orden. */
+            bloques?: components["schemas"]["BloqueLectura"][];
             progreso: {
                 segundosVistos: number;
                 completada: boolean;
@@ -9434,7 +9596,7 @@ export interface components {
          * @description Ícono de Lucide (kebab-case) que el administrador elige para la categoría (migración 035).
          * @enum {string}
          */
-        IconoCategoria: "tags" | "code" | "pen-tool" | "languages" | "briefcase" | "monitor" | "megaphone" | "book-open" | "graduation-cap" | "chart-line" | "lightbulb" | "presentation" | "camera" | "palette" | "music" | "calculator" | "flask-conical" | "globe" | "heart-pulse" | "database" | "cpu" | "wrench";
+        IconoCategoria: "tags" | "code" | "pen-tool" | "languages" | "briefcase" | "monitor" | "megaphone" | "book-open" | "graduation-cap" | "chart-line" | "lightbulb" | "presentation" | "camera" | "palette" | "music" | "calculator" | "flask-conical" | "globe" | "heart-pulse" | "database" | "cpu" | "wrench" | "award" | "shield-check" | "users" | "lock";
         CategoriaAdmin: {
             id: number;
             nombre: string;
@@ -9751,7 +9913,7 @@ export interface components {
                 modulo: string;
                 titulo: string;
                 /** @enum {string} */
-                tipo: "VIDEO" | "DOCUMENTO" | "EVALUACION";
+                tipo: "VIDEO" | "DOCUMENTO" | "EVALUACION" | "LECTURA";
                 asignados?: number;
                 completaron: number;
             }[] | null;

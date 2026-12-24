@@ -74,6 +74,23 @@
         </section>
       }
 
+      @if (c.enfoques.length || c.publicoObjetivo || c.programa) {
+        <section class="enfoque" aria-labelledby="t-enfoque">
+          <h2 id="t-enfoque">Enfoque del curso</h2>
+          @if (c.enfoques.length) {
+            <ul aria-label="Enfoques transversales">
+              @for (e of c.enfoques; track e) { <li class="chip">{{ e }}</li> }
+            </ul>
+          }
+          @if (c.publicoObjetivo || c.programa) {
+            <dl>
+              @if (c.publicoObjetivo) { <div><dt>Dirigido a</dt><dd>{{ c.publicoObjetivo }}</dd></div> }
+              @if (c.programa) { <div><dt>Programa o área</dt><dd>{{ c.programa }}</dd></div> }
+            </dl>
+          }
+        </section>
+      }
+
       <section class="temario-seccion" aria-labelledby="t-contenido">
         <div class="cabecera-temario">
           <h2 id="t-contenido">Contenido del curso</h2>

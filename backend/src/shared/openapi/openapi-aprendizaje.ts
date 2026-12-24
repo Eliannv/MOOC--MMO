@@ -45,7 +45,7 @@ export const esquemasAprendizaje = {
     type: 'object', required: ['id', 'orden', 'titulo', 'tipo', 'archivoId', 'youtubeVideoId', 'evaluacionId', 'recursos', 'progreso'],
     properties: {
       id: { type: 'integer' }, orden: { type: 'integer' }, titulo: { type: 'string' },
-      tipo: { type: 'string', enum: ['DOCUMENTO', 'VIDEO', 'EVALUACION'] },
+      tipo: { type: 'string', enum: ['DOCUMENTO', 'VIDEO', 'EVALUACION', 'LECTURA'] },
       archivoId: idNulo,
       grabacionId: {type:'string',format:'uuid',nullable:true},
       youtubeVideoId: { type: 'string', nullable: true, minLength: 11, maxLength: 11,
@@ -58,6 +58,7 @@ export const esquemasAprendizaje = {
           tipo: { type: 'string', enum: ['PDF', 'PPT', 'ZIP'] }, nombreOriginal: { type: 'string' }, tamanoBytes: entero,
         },
       } },
+      bloques: { type: 'array', maxItems: 30, items: ref('BloqueLectura'), description: 'Solo en una LECTURA: su contenido, en orden.' },
       progreso: { type: 'object', required: ['segundosVistos', 'completada'], properties: {
         segundosVistos: entero, completada: { type: 'boolean' },
       } },

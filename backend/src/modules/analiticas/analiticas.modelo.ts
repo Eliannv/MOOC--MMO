@@ -9,7 +9,7 @@ export interface LeccionEmbudo {
   leccionId: number;
   modulo: string;
   titulo: string;
-  tipo: 'VIDEO' | 'DOCUMENTO' | 'EVALUACION';
+  tipo: 'VIDEO' | 'DOCUMENTO' | 'EVALUACION' | 'LECTURA';
   /** Inscritos con la lección asignada. */
   asignados?: number;
   /** Inscritos que completaron la lección. */

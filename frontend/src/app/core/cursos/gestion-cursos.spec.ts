@@ -52,6 +52,10 @@ function curso(
     portadaUrl: '/img/hero-estudiante.jpg',
     objetivos: ['Uno', 'Dos', 'Tres'],
     requisitos: [],
+    enfoques: [],
+    publicoObjetivo: null,
+    duracionEstimadaMin: null,
+    programa: null,
     estado,
     motivoRechazo: null,
     suspension: null,
@@ -804,6 +808,107 @@ describe('Flujo docente y ADMIN: API y pantallas', () => {
     expect(el.textContent).toContain('1 objetivo (mínimo 3).');
     expect(el.querySelector('.problemas')?.textContent).toContain('Agrega al menos 3 objetivos.');
     expect(boton(f, 'Aprobar y publicar').disabled).toBe(true);
+  });
+
+  it('la revisión muestra los metadatos MMO y el contenido de una LECTURA sin controles de edición', async () => {
+    const base = curso('EN_REVISION');
+    const lectura = { ...base.modulos[0].lecciones[0], id: 10, tipo: 'LECTURA' as const, archivo: null, bloques: [{ tipo: 'texto' as const, cuerpo: 'Texto por revisar' }] };
+    const f = await revisionDe({
+      ...base, enfoques: ['Género'], programa: 'Casa de Acogida Teresita', duracionEstimadaMin: 45,
+      modulos: [{ ...base.modulos[0], lecciones: [lectura] }],
+    });
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('#panel-info')?.textContent).toContain('Enfoque pedagógico MMO');
+    expect(el.querySelector('#panel-info .datos-mmo')?.textContent).toContain('45 min');
+    expect(el.querySelector('#panel-info .datos-mmo')?.textContent).not.toContain('Dirigido a');
+    expect(el.querySelector('#panel-temario app-visor-lectura')?.textContent).toContain('Texto por revisar');
+    expect(el.querySelector('#panel-temario app-editor-lectura form')).toBeNull();
+  });
+
+  it('el editor hidrata, conserva y normaliza los metadatos MMO al guardar', async () => {
+    const f = await editor({ ...curso(), enfoques: ['Derechos'], publicoObjetivo: 'Emprendedoras', duracionEstimadaMin: 90, programa: 'CAI' });
+    const campo = (nombre: string) => f.nativeElement.querySelector(`[formControlName="${nombre}"]`) as HTMLInputElement;
+    expect([campo('publicoObjetivo').value, campo('duracionEstimadaMin').value, campo('programa').value]).toEqual(['Emprendedoras', '90', 'CAI']);
+    for (const [nombre, valor] of [['publicoObjetivo', '  '], ['duracionEstimadaMin', ''], ['programa', ' Casa Teresita ']]) {
+      campo(nombre).value = valor;
+      campo(nombre).dispatchEvent(new Event('input', { bubbles: true }));
+    }
+    await actualizar(f);
+    boton(f, 'Guardar cambios').click();
+    const solicitud = http.expectOne('/api/cursos/41');
+    expect(solicitud.request.body).toMatchObject({ enfoques: ['Derechos'], publicoObjetivo: null, duracionEstimadaMin: null, programa: 'Casa Teresita' });
+    solicitud.flush(curso());
+    await actualizar(f);
+
+    campo('duracionEstimadaMin').value = '1.5';
+    campo('duracionEstimadaMin').dispatchEvent(new Event('input', { bubbles: true }));
+    await actualizar(f);
+    expect(boton(f, 'Guardar cambios').disabled).toBe(true);
+  });
+
+  it('el Paso 2 está completo solo cuando cada tipo de lección tiene su contenido', async () => {
+    const base = curso().modulos[0].lecciones[0];
+    const f = await editor(curso());
+    const pagina = f.componentInstance as unknown as { paso2Completo(): boolean; aplicar(c: CursoDetalle): void };
+    const completo = (cambios: Partial<typeof base>) => {
+      pagina.aplicar({ ...curso(), modulos: [{ ...curso().modulos[0], lecciones: [{ ...base, archivo: null, ...cambios }] }] });
+      return pagina.paso2Completo();
+    };
+    expect(completo({ tipo: 'VIDEO' })).toBe(false);
+    expect(completo({ tipo: 'VIDEO', youtubeVideoId: 'aaaaaaaaaaa' })).toBe(true);
+    expect(completo({ tipo: 'VIDEO', grabacionId: '00000000-0000-4000-8000-000000000000' })).toBe(true);
+    expect(completo({ tipo: 'DOCUMENTO' })).toBe(false);
+    expect(completo({ tipo: 'DOCUMENTO', archivo: base.archivo })).toBe(true);
+    expect(completo({ tipo: 'EVALUACION', preguntas: 4 })).toBe(false);
+    expect(completo({ tipo: 'EVALUACION', preguntas: 5 })).toBe(true);
+    expect(completo({ tipo: 'LECTURA', bloques: [] })).toBe(false);
+    expect(completo({ tipo: 'LECTURA', bloques: [{ tipo: 'texto', cuerpo: 'x' }] })).toBe(true);
+  });
+
+  it('el temario crea y renombra lecturas sin enviar bloques, y protege los cambios sin guardar', async () => {
+    const lectura = { ...curso().modulos[0].lecciones[0], tipo: 'LECTURA' as const, archivo: null, bloques: [{ tipo: 'texto' as const, cuerpo: 'Hola' }] };
+    const f = TestBed.createComponent(ArbolTemario);
+    f.componentRef.setInput('curso', { ...curso(), modulos: [{ ...curso().modulos[0], lecciones: [lectura] }] });
+    f.componentRef.setInput('editable', true);
+    f.componentRef.setInput('guardarLeccionFn', docenteApi.guardarLeccion.bind(docenteApi));
+    f.componentRef.setInput('subirArchivoFn', vi.fn());
+    f.componentRef.setInput('descargarArchivoFn', vi.fn());
+    f.componentRef.setInput('cargarCuestionarioFn', vi.fn());
+    f.detectChanges();
+    const el = f.nativeElement as HTMLElement;
+    expect(el.querySelector('.badge-contador-docs')?.textContent).toContain('1 lectura');
+    expect(el.querySelector('.contenido-identidad small')?.textContent).toContain('Lectura visual · 1 bloque');
+
+    const editarFila = () => [...el.querySelectorAll<HTMLButtonElement>('.contenido-acciones button')].find((b) => b.textContent?.trim() === 'Editar')!;
+    boton(f, 'Editar contenido').click();
+    await actualizar(f);
+    expect(editarFila().disabled).toBe(false);
+    boton(f, '+ Destacado').click();
+    await actualizar(f);
+    expect(editarFila().disabled).toBe(true);
+    boton(f, 'Cancelar').click();
+    await actualizar(f);
+
+    editarFila().click();
+    await actualizar(f);
+    boton(f, 'Guardar lectura').click();
+    const renombrar = http.expectOne('/api/lecciones/9');
+    expect(renombrar.request.body).toEqual({ titulo: 'Lectura', orden: 1, tipo: 'LECTURA' });
+    renombrar.flush(curso());
+    await actualizar(f);
+
+    boton(f, '+ Lectura').click();
+    await actualizar(f);
+    expect(el.querySelector('.editor-integrado')?.textContent).toContain('Después de crearla añadirás aquí mismo sus bloques');
+  });
+
+  it('sube la imagen de una lectura en el campo «foto»', async () => {
+    const promesa = docenteApi.subirImagenLectura(new File(['x'], 'mapa.png', { type: 'image/png' }));
+    const solicitud = http.expectOne('/api/cursos/imagen-lectura');
+    expect(solicitud.request.method).toBe('POST');
+    expect((solicitud.request.body as FormData).get('foto')).toBeInstanceOf(File);
+    solicitud.flush({ imagenUrl: '/api/fotos/a.png' });
+    expect(await promesa).toBe('/api/fotos/a.png');
   });
 
   it('ofrece imprimir y la vista previa mientras el curso no está publicado', async () => {

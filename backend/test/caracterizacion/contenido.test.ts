@@ -167,7 +167,7 @@ describe('POST /api/lecciones/:id/archivo (CAR-CON-01..04, 07)', () => {
       "INSERT INTO leccion (id_modulo, titulo, tipo, orden) SELECT id_modulo, 'Prueba', 'EVALUACION', 3 FROM leccion WHERE id_leccion = $1 RETURNING id_leccion AS id", [idLeccion]);
     const ev = await subirPdf(srv, evaluacion.rows[0]!.id, docA.token, pdf);
     assert.equal(ev.status, 400);
-    assert.equal(ev.json.error.mensaje, 'Solo las lecciones DOCUMENTO o VIDEO admiten este PDF.');
+    assert.equal(ev.json.error.mensaje, 'Solo las lecciones DOCUMENTO, VIDEO o LECTURA admiten este PDF.');
   });
 
   it('PREC-5: id inválido, lección ajena y lección propia sin multipart', async () => {

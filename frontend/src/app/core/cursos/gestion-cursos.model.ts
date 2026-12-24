@@ -3,6 +3,7 @@ import type { EstadoCurso } from '../api/contrato';
 // Los tipos de la API salen de `core/api/contrato.ts` (generado desde el contrato).
 export type {
   ArchivoPdf,
+  BloqueLectura,
   CuestionarioDocente,
   CursoDetalle,
   DatosCuestionario,

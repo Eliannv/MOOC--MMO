@@ -19,6 +19,9 @@ const MAX_PORTADA_BYTES = 15 * 1024 * 1024;
 type CampoLista = 'objetivos' | 'requisitos';
 /** Los objetivos arrancan con 3 filas (el mínimo para revisión) y los requisitos con ninguna. */
 const MINIMO_OBJETIVOS = 3;
+/** Enfoques transversales sugeridos del MMO (ADR-007); la docente puede añadir los suyos. */
+const ENFOQUES_MMO = ['Derechos', 'Género', 'Protección Integral', 'Movilidad', 'No Revictimización', 'Interculturalidad'];
+const MAX_ENFOQUES = 8;
 
 @Component({
   selector: 'app-formulario-ficha',
@@ -54,6 +57,11 @@ export class FormularioFicha {
   protected readonly maximo = MAX_FILAS;
   protected readonly minimoObjetivos = MINIMO_OBJETIVOS;
 
+  protected readonly enfoques = signal<string[]>([]);
+  protected readonly opcionesEnfoque = computed(() => [...ENFOQUES_MMO, ...this.enfoques().filter((e) => !ENFOQUES_MMO.includes(e))]);
+  protected readonly maximoEnfoques = MAX_ENFOQUES;
+  protected readonly avisoEnfoque = signal('');
+
   protected readonly portada = signal('');
   protected readonly urlVisible = signal(false);
   private readonly campoUrl = viewChild<ElementRef<HTMLInputElement>>('campoUrl');
@@ -87,6 +95,27 @@ export class FormularioFicha {
     this.portada.set(String(form.get('portadaUrl')?.value ?? '').trim());
     this.listas.objetivos.adoptar(form.get('objetivos')?.value);
     this.listas.requisitos.adoptar(form.get('requisitos')?.value);
+    this.enfoques.set(form.get('enfoques')?.value ?? []);
+  }
+
+  protected alternarEnfoque(enfoque: string): void {
+    const actuales = this.enfoques();
+    const control = this.form().get('enfoques');
+    control?.setValue(actuales.includes(enfoque) ? actuales.filter((e) => e !== enfoque) : [...actuales, enfoque]);
+    control?.markAsDirty();
+    this.avisoEnfoque.set('');
+    this.cambio.emit();
+  }
+
+  /** Añade la etiqueta escrita; si ya existe (sin distinguir mayúsculas) usa la existente en lugar de duplicarla. */
+  protected anadirEnfoque(campo: HTMLInputElement): void {
+    const texto = campo.value.trim();
+    if (!texto) return;
+    if (texto.length < 2) return this.avisoEnfoque.set('Escribe al menos 2 caracteres.');
+    if (this.enfoques().length >= MAX_ENFOQUES) return this.avisoEnfoque.set(`Puedes elegir hasta ${MAX_ENFOQUES} enfoques.`);
+    campo.value = '';
+    const enfoque = this.opcionesEnfoque().find((e) => e.toLowerCase() === texto.toLowerCase()) ?? texto;
+    if (!this.enfoques().includes(enfoque)) this.alternarEnfoque(enfoque);
   }
 
   protected editarFila(campo: CampoLista, indice: number, evento: Event): void {
@@ -242,6 +271,8 @@ export class FormularioFicha {
         return 'Selecciona un nivel de dificultad.';
       case 'portadaUrl':
         return 'Ingresa una URL o ruta de imagen válida (máx. 255 caracteres).';
+      case 'duracionEstimadaMin':
+        return 'Escribe un número entero de minutos entre 1 y 6000.';
       default:
         return 'Completa este campo.';
     }

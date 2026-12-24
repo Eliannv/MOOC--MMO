@@ -32,6 +32,7 @@ import { ReproductorPrivado } from '../../../contenido/componentes/reproductor-p
 import { mensajeDeError } from '../../../../core/http/error-api';
 import { CampoYoutube } from './campo-youtube';
 import { EditorEvaluacion } from './editor-evaluacion';
+import { EditorLectura } from './editor-lectura';
 import { RecursosLeccion } from './recursos-leccion';
 import { ConfirmacionService } from '../../../../shared/ui/retroalimentacion/confirmacion.service';
 
@@ -41,11 +42,12 @@ const NOMBRE_TIPO: Record<TipoContenido, string> = {
   VIDEO: 'vídeo',
   DOCUMENTO: 'documento PDF',
   EVALUACION: 'evaluación',
+  LECTURA: 'lectura',
 };
 
 @Component({
   selector: 'app-arbol-temario',
-  imports: [ReproductorPrivado, NgTemplateOutlet, FormsModule, LucideAngularModule, InfoAyuda, PdfLeccion, CampoYoutube, ReproductorYoutube, EditorEvaluacion, RecursosLeccion],
+  imports: [ReproductorPrivado, NgTemplateOutlet, FormsModule, LucideAngularModule, InfoAyuda, PdfLeccion, CampoYoutube, ReproductorYoutube, EditorEvaluacion, EditorLectura, RecursosLeccion],
   templateUrl: './arbol-temario.html',
   styleUrl: './arbol-temario.scss',
 })
@@ -104,6 +106,8 @@ export class ArbolTemario {
   protected readonly grupos = signal<GrupoCurso[]>([]);
   protected readonly avisoGrupos = signal('');
   protected readonly porcentajeCarga = signal<number | null>(null);
+  /** Lecturas con bloques sin guardar: editar su título sustituiría la fila y los perdería. */
+  protected readonly lecturasPendientes = new Set<number>();
   private readonly trabajo = signal(false);
 
   protected deshabilitado(): boolean {
@@ -277,6 +281,7 @@ export class ArbolTemario {
         grupoId: l.grupoId,
       };
     } else {
+      // Una LECTURA no envía `bloques`: el servidor conserva los guardados al cambiar solo el título o el orden.
       datos = { titulo: l.titulo.trim(), orden: l.orden, tipo: l.tipo };
     }
     await this.mutar(
@@ -285,6 +290,7 @@ export class ArbolTemario {
         VIDEO: 'Vídeo guardado.',
         DOCUMENTO: 'Documento guardado.',
         EVALUACION: 'Evaluación guardada. Escribe ahora sus preguntas.',
+        LECTURA: 'Lectura guardada.',
       }[l.tipo],
     );
   }
@@ -304,7 +310,7 @@ export class ArbolTemario {
         }
       : {
           titulo: '¿Eliminar este contenido?',
-          mensaje: 'Se eliminarán también su PDF, sus recursos y, si es una evaluación, sus preguntas. No se puede deshacer.',
+          mensaje: 'Se eliminarán también su PDF, sus recursos y, según el tipo, sus preguntas o sus bloques. No se puede deshacer.',
           accion: 'Eliminar contenido', peligro: true, icono: 'trash-2',
         });
     if (!confirmado) return;
@@ -325,6 +331,11 @@ export class ArbolTemario {
       mensaje,
     );
     this.cambiarOcupado(false);
+  }
+
+  protected marcarPendiente(leccionId: number, pendiente: boolean): void {
+    if (pendiente) this.lecturasPendientes.add(leccionId);
+    else this.lecturasPendientes.delete(leccionId);
   }
 
   protected cuantos(m: ModuloPrivado, tipo: TipoContenido): number {
